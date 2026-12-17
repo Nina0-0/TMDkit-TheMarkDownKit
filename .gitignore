@@ -1,0 +1,22 @@
+# 防止个人笔记、本地内容与临时缓存误传到 GitHub
+local_notes/
+my_notes/
+notes/
+workspace/
+*.local.md
+*.draft.md
+
+# 运行时临时缓存与 Python 编译产物
+_clip_cache/
+app/_clip_cache/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# 系统与编辑器残留文件
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.log
