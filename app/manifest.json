@@ -1,0 +1,8 @@
+{
+  "name": "MD工作台（TheMarkDown）",
+  "short_name": "MD工作台",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f4f8ff",
+  "theme_color": "#f4f8ff"
+}

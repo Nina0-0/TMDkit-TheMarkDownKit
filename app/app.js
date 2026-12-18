@@ -82,9 +82,12 @@
     btnNewVFolder: document.getElementById("btnNewVFolder"),
     btnRefreshFolder: document.getElementById("btnRefreshFolder"),
     btnExitFolder: document.getElementById("btnExitFolder"),
+    addMenuWrap: document.getElementById("addMenuWrap"),
+    btnAddMenu: document.getElementById("btnAddMenu"),
     btnNewDoc: document.getElementById("btnNewDoc"),
     btnOpenFile: document.getElementById("btnOpenFile"),
     btnOpenFolder: document.getElementById("btnOpenFolder"),
+    metaThemeColor: document.getElementById("metaThemeColor"),
     autoSaveToggle: document.getElementById("autoSaveToggle"),
     autoSaveSwitch: document.getElementById("autoSaveSwitch"),
 
@@ -505,6 +508,24 @@
     if (els.resizerToc) els.resizerToc.classList.toggle("hidden", !state.prefs.tocOpen);
     els.btnToggleToc.classList.toggle("active", state.prefs.tocOpen);
     applyLayoutSizes();
+    syncWindowTitleBarColor();
+  }
+
+  // 动态同步 Edge/Chrome 独立应用窗口顶部系统标题栏颜色与思绪气泡图标颜色
+  function syncWindowTitleBarColor() {
+    const cs = getComputedStyle(document.documentElement);
+    const bg = cs.getPropertyValue("--md-surface-container-low").trim();
+    const primary = cs.getPropertyValue("--md-primary").trim();
+    if (els.metaThemeColor && bg) {
+      els.metaThemeColor.setAttribute("content", bg);
+    }
+    if (primary) {
+      const link = document.querySelector('link[rel="icon"]');
+      if (link) {
+        const fillHex = encodeURIComponent(primary);
+        link.href = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='${fillHex}'/%3E%3Cg fill='%23ffffff'%3E%3Cpath d='M25.5 41.5H43C49.6 41.5 54.5 36.8 54.5 30.8C54.5 25.6 50.6 21.4 45.6 20.6C44.2 14.5 38.8 10.2 32.3 10.2C26.5 10.2 21.4 13.8 19.6 18.8C13.9 19.6 9.6 24.4 9.6 30.1C9.6 36.5 14.8 41.5 21.3 41.5H25.5Z'/%3E%3Ccircle cx='19.8' cy='48.6' r='4.1'/%3E%3Ccircle cx='13' cy='54.2' r='2.5'/%3E%3C/g%3E%3C/svg%3E`;
+      }
+    }
   }
 
   function applyLayoutSizes() {
@@ -2537,15 +2558,40 @@
     els.appearancePopover.classList.remove("open");
     els.morePopover.classList.remove("open");
     if (els.slotsPopover) els.slotsPopover.classList.remove("open");
+    if (els.addMenuWrap) {
+      els.addMenuWrap.classList.remove("open");
+      if (els.btnAddMenu) els.btnAddMenu.setAttribute("aria-expanded", "false");
+    }
   }
 
   // ========================================================================
   // 7. 事件绑定
   // ========================================================================
   function bindEvents() {
-    els.btnNewDoc.addEventListener("click", createNewDoc);
-    els.btnOpenFile.addEventListener("click", openLocalFile);
-    els.btnOpenFolder.addEventListener("click", openLocalFolder);
+    if (els.btnAddMenu && els.addMenuWrap) {
+      els.btnAddMenu.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const willOpen = !els.addMenuWrap.classList.contains("open");
+        closeAllPopovers();
+        if (willOpen) {
+          els.addMenuWrap.classList.add("open");
+          els.btnAddMenu.setAttribute("aria-expanded", "true");
+        }
+      });
+    }
+
+    els.btnNewDoc.addEventListener("click", () => {
+      closeAllPopovers();
+      createNewDoc();
+    });
+    els.btnOpenFile.addEventListener("click", () => {
+      closeAllPopovers();
+      openLocalFile();
+    });
+    els.btnOpenFolder.addEventListener("click", () => {
+      closeAllPopovers();
+      openLocalFolder();
+    });
     if (els.btnNewVFolder) {
       els.btnNewVFolder.addEventListener("click", createVirtualFolder);
     }
@@ -2983,7 +3029,8 @@
         !e.target.closest("#morePopover") &&
         !e.target.closest("#btnMoreMenu") &&
         !e.target.closest("#slotsPopover") &&
-        !e.target.closest("#btnSaveSlots")
+        !e.target.closest("#btnSaveSlots") &&
+        !e.target.closest("#addMenuWrap")
       ) {
         closeAllPopovers();
       }

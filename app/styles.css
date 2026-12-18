@@ -837,7 +837,12 @@ button, input, textarea {
   text-overflow: ellipsis;
 }
 
-/* M3 Extended FAB 新建按钮 */
+/* M3 Extended FAB 合并菜单（「增加新的」） */
+.add-menu-wrap {
+  position: relative;
+  margin-bottom: 12px;
+}
+
 .fab-new {
   display: flex;
   align-items: center;
@@ -854,7 +859,6 @@ button, input, textarea {
   cursor: pointer;
   box-shadow: var(--shadow-sm);
   transition: transform 0.18s var(--ease-emphasized), box-shadow 0.2s, filter 0.2s;
-  margin-bottom: 10px;
 }
 
 .fab-new:hover {
@@ -865,39 +869,69 @@ button, input, textarea {
   transform: scale(0.97);
 }
 
-.quick-actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-bottom: 14px;
+.fab-plus-icon {
+  transition: transform 0.22s var(--ease-spring);
 }
 
-.tonal-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  height: 36px;
-  padding: 0 12px;
-  border: none;
-  border-radius: 999px;
+.add-menu-wrap.open .fab-plus-icon {
+  transform: rotate(45deg);
+}
+
+.add-dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 60;
   background: var(--md-surface-container-lowest);
-  color: var(--md-on-surface-variant);
-  font-size: 12.5px;
+  border: 1px solid var(--md-divider);
+  border-radius: 18px;
+  box-shadow: var(--shadow-lg);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  opacity: 0;
+  transform: translateY(-6px) scale(0.97);
+  pointer-events: none;
+  transition: opacity 0.18s var(--ease-emphasized), transform 0.2s var(--ease-emphasized);
+}
+
+.add-menu-wrap.open .add-dropdown {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.add-dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 12px;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--md-on-surface);
+  font-size: 13.5px;
   font-weight: 500;
   cursor: pointer;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
-  transition: background-color 0.18s, color 0.18s, transform 0.15s, box-shadow 0.18s;
-  white-space: nowrap;
+  text-align: left;
+  transition: background-color 0.14s, color 0.14s;
 }
 
-.tonal-btn:hover {
+.add-dropdown-item svg {
+  color: var(--md-primary);
+  flex-shrink: 0;
+}
+
+.add-dropdown-item .menu-kbd {
+  margin-left: auto;
+}
+
+.add-dropdown-item:hover {
   background: var(--md-secondary-container);
   color: var(--md-on-secondary-container);
-  box-shadow: none;
-}
-.tonal-btn:active {
-  transform: scale(0.96);
 }
 
 /* 侧栏搜索框 */
