@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MD工作台（TheMarkDown）</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%231a73e8'/%3E%3Cpath d='M18 44c7-13 15-21 28-23-4 11-11 19-21 23l-7 2 0-2z' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%232563eb'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='3.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 42C12 31.5 20 25 28.5 27.2C30.3 27.7 31.3 28.9 32 30.6C32.7 28.9 33.7 27.7 35.5 27.2C44 25 52 31.5 52 42'/%3E%3Cpath d='M32 30.6V46.5'/%3E%3Cpath d='M12 42C20 41.2 26.5 42.8 32 46.5C37.5 42.8 44 41.2 52 42'/%3E%3Cpath d='M18 19.5H36C40.5 19.5 43.8 17 45.5 14.5' opacity='0.78'/%3E%3C/g%3E%3C/svg%3E" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -15,13 +15,15 @@
       <div class="brand-row">
         <div class="brand-mark">
           <div class="brand-icon" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
-              <path d="m15 5 4 4"/>
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3.2 15.8C3.2 11.5 6.5 8.9 10 9.8C10.9 10.05 11.6 10.6 12 11.4C12.4 10.6 13.1 10.05 14 9.8C17.5 8.9 20.8 11.5 20.8 15.8"/>
+              <path d="M12 11.4V17.9"/>
+              <path d="M3.2 15.8C6.6 15.4 9.5 16.1 12 17.9C14.5 16.1 17.4 15.4 20.8 15.8"/>
+              <path d="M6.4 6.8H13.6C15.5 6.8 16.9 5.7 17.7 4.7" opacity="0.78"/>
             </svg>
           </div>
           <div>
-            <div class="brand-title" title="TheMarkDown工作台，简称 TMD 工作台">MD工作台</div>
+            <div class="brand-title" title="TheMarkDown工作台，简称 TMD 工作台 ;-)">MD工作台</div>
             <div class="brand-sub">让思维自由流淌</div>
           </div>
         </div>
@@ -75,11 +77,10 @@
       <div class="file-list" id="fileList"></div>
 
       <div class="sidebar-footer">
-        <label class="m3-switch-label" id="autoSaveToggle" title="开启后，输入停顿片刻就会自动保存，不怕忘存">
+        <label class="m3-switch-label" id="autoSaveToggle" title="对已保存到硬盘的文件开启自动覆盖保存">
           <span class="m3-switch on" id="autoSaveSwitch"></span>
           <span>自动保存</span>
         </label>
-        <span id="storageBadge">离线就绪</span>
       </div>
     </aside>
 
@@ -100,11 +101,8 @@
               </svg>
             </button>
             <div class="doc-title-wrap">
-              <input type="text" class="doc-title-input" id="docTitleInput" value="欢迎来到轻笺.md" aria-label="文档标题" />
-              <span class="save-chip" id="saveChip" title="当前保存状态">
-                <span class="save-dot"></span>
-                <span id="saveChipText">已自动保存</span>
-              </span>
+              <input type="text" class="doc-title-input" id="docTitleInput" value="欢迎来到MD工作台.md" aria-label="文档标题" />
+              <span class="save-status-text" id="saveStatusText">未保存到本地</span>
             </div>
           </div>
 
@@ -226,10 +224,8 @@
           <div class="status-left">
             <span id="statWords">0 字</span>
             <span id="statReadTime">约 1 分钟阅读</span>
-            <span id="statSource" style="opacity:0.78;">本地草稿（自动保存已开启）</span>
           </div>
           <div class="status-right">
-            <span style="opacity:0.72;">输入 / 插入排版</span>
             <button class="status-pill-btn" id="btnFocusMode" title="进入沉浸无干扰专注模式 (Esc 退出)">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
                 <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
@@ -252,56 +248,52 @@
 
   <!-- 外观与动态配色弹出卡片 -->
   <div class="popover-card" id="appearancePopover" role="dialog" aria-label="外观设置">
-    <div class="popover-section-head">
-      <div class="popover-section-title">清透色卡（12 款）</div>
-      <span class="popover-palette-tag" id="activePaletteLabel">晴空蓝</span>
-    </div>
     <div class="palette-grid">
-      <button class="palette-swatch active" data-palette-pick="sky" data-palette-name="晴空蓝" title="晴空蔚蓝">
-        <span class="swatch-circle" style="background: linear-gradient(135deg, #1a73e8 50%, #d3e3fd 50%);"></span>
+      <button class="palette-swatch active" data-palette-pick="sky" data-palette-name="晴空蓝" title="晴空蓝">
+        <span class="swatch-circle" style="background: linear-gradient(135deg, #2563eb 50%, #dbeafe 50%);"></span>
         <span class="swatch-name">晴空蓝</span>
       </button>
-      <button class="palette-swatch" data-palette-pick="cyan" data-palette-name="冰川青" title="冰川海盐青">
-        <span class="swatch-circle" style="background: linear-gradient(135deg, #0891b2 50%, #cbf5fc 50%);"></span>
+      <button class="palette-swatch" data-palette-pick="cyan" data-palette-name="冰川青" title="冰川青">
+        <span class="swatch-circle" style="background: linear-gradient(135deg, #00acc1 50%, #ccf5fa 50%);"></span>
         <span class="swatch-name">冰川青</span>
       </button>
-      <button class="palette-swatch" data-palette-pick="sage" data-palette-name="薄荷绿" title="初夏薄荷翡翠">
-        <span class="swatch-circle" style="background: linear-gradient(135deg, #0f9d58 50%, #c7f6dc 50%);"></span>
+      <button class="palette-swatch" data-palette-pick="sage" data-palette-name="薄荷绿" title="薄荷绿">
+        <span class="swatch-circle" style="background: linear-gradient(135deg, #00b37e 50%, #c8f7e6 50%);"></span>
         <span class="swatch-name">薄荷绿</span>
       </button>
-      <button class="palette-swatch" data-palette-pick="lime" data-palette-name="青柠酪" title="阳光青柠嫩芽">
-        <span class="swatch-circle" style="background: linear-gradient(135deg, #65a30d 50%, #e3f9be 50%);"></span>
-        <span class="swatch-name">青柠酪</span>
+      <button class="palette-swatch" data-palette-pick="lime" data-palette-name="青柠绿" title="青柠绿">
+        <span class="swatch-circle" style="background: linear-gradient(135deg, #52c41a 50%, #ddf8c8 50%);"></span>
+        <span class="swatch-name">青柠绿</span>
       </button>
-      <button class="palette-swatch" data-palette-pick="sunflower" data-palette-name="向日葵" title="柠檬蜂蜜暖金">
-        <span class="swatch-circle" style="background: linear-gradient(135deg, #d97706 50%, #fef0c0 50%);"></span>
+      <button class="palette-swatch" data-palette-pick="sunflower" data-palette-name="向日葵" title="向日葵">
+        <span class="swatch-circle" style="background: linear-gradient(135deg, #f59e0b 50%, #fef3c7 50%);"></span>
         <span class="swatch-name">向日葵</span>
       </button>
-      <button class="palette-swatch" data-palette-pick="clay" data-palette-name="蜜桃橙" title="珊瑚蜜桃暖橙">
-        <span class="swatch-circle" style="background: linear-gradient(135deg, #e85d2a 50%, #ffdfd0 50%);"></span>
+      <button class="palette-swatch" data-palette-pick="clay" data-palette-name="蜜桃橙" title="蜜桃橙">
+        <span class="swatch-circle" style="background: linear-gradient(135deg, #ff6b35 50%, #ffe1d4 50%);"></span>
         <span class="swatch-name">蜜桃橙</span>
       </button>
-      <button class="palette-swatch" data-palette-pick="sakura" data-palette-name="樱花粉" title="初樱清甜莓粉">
-        <span class="swatch-circle" style="background: linear-gradient(135deg, #ec4899 50%, #fce0f0 50%);"></span>
+      <button class="palette-swatch" data-palette-pick="sakura" data-palette-name="樱花粉" title="樱花粉">
+        <span class="swatch-circle" style="background: linear-gradient(135deg, #ff6699 50%, #ffe0ec 50%);"></span>
         <span class="swatch-name">樱花粉</span>
       </button>
-      <button class="palette-swatch" data-palette-pick="camellia" data-palette-name="山茶红" title="明艳山茶绯红">
-        <span class="swatch-circle" style="background: linear-gradient(135deg, #e11d48 50%, #ffdce3 50%);"></span>
+      <button class="palette-swatch" data-palette-pick="camellia" data-palette-name="山茶红" title="山茶红">
+        <span class="swatch-circle" style="background: linear-gradient(135deg, #e53935 50%, #ffdad9 50%);"></span>
         <span class="swatch-name">山茶红</span>
       </button>
-      <button class="palette-swatch" data-palette-pick="lavender" data-palette-name="鸢尾紫" title="纯净电光鸢尾紫">
-        <span class="swatch-circle" style="background: linear-gradient(135deg, #6d4aff 50%, #e4dcff 50%);"></span>
+      <button class="palette-swatch" data-palette-pick="lavender" data-palette-name="鸢尾紫" title="鸢尾紫">
+        <span class="swatch-circle" style="background: linear-gradient(135deg, #7c3aed 50%, #e9ddff 50%);"></span>
         <span class="swatch-name">鸢尾紫</span>
       </button>
-      <button class="palette-swatch" data-palette-pick="lilac" data-palette-name="丁香紫" title="温柔兰花丁香紫">
-        <span class="swatch-circle" style="background: linear-gradient(135deg, #a855f7 50%, #f1dfff 50%);"></span>
+      <button class="palette-swatch" data-palette-pick="lilac" data-palette-name="丁香紫" title="丁香紫">
+        <span class="swatch-circle" style="background: linear-gradient(135deg, #b35cff 50%, #f2e0ff 50%);"></span>
         <span class="swatch-name">丁香紫</span>
       </button>
-      <button class="palette-swatch" data-palette-pick="indigo" data-palette-name="克莱因靛" title="沉静克莱因蓝靛">
-        <span class="swatch-circle" style="background: linear-gradient(135deg, #4338ca 50%, #dce1ff 50%);"></span>
-        <span class="swatch-name">克莱因靛</span>
+      <button class="palette-swatch" data-palette-pick="indigo" data-palette-name="克莱因蓝" title="克莱因蓝">
+        <span class="swatch-circle" style="background: linear-gradient(135deg, #0038d9 50%, #d8e2ff 50%);"></span>
+        <span class="swatch-name">克莱因蓝</span>
       </button>
-      <button class="palette-swatch" data-palette-pick="ink" data-palette-name="极简墨" title="纯净黑白素描感">
+      <button class="palette-swatch" data-palette-pick="ink" data-palette-name="极简墨" title="极简墨">
         <span class="swatch-circle" style="background: linear-gradient(135deg, #18181b 50%, #e4e4e7 50%);"></span>
         <span class="swatch-name">极简墨</span>
       </button>
@@ -356,14 +348,15 @@
       <button class="menu-item" id="btnLoadGuide">
         <span class="menu-item-left">打开排版示范指南</span>
       </button>
+      <div class="menu-divider"></div>
+      <div class="menu-meta-row" id="docCreatedAtRow">最初创建于 --</div>
     </div>
   </div>
 
-  <!-- 版本存档弹出卡片（游戏式 3 档位） -->
+  <!-- 版本存档弹出卡片 -->
   <div class="popover-card slots-popover" id="slotsPopover" role="dialog" aria-label="版本存档">
     <div class="popover-section-head">
-      <div class="popover-section-title">版本存档（类似游戏存档）</div>
-      <span class="popover-palette-tag">3 个档位</span>
+      <div class="popover-section-title">版本存档</div>
     </div>
     <div class="slots-list" id="slotsList"></div>
   </div>

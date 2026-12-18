@@ -4,21 +4,21 @@
    ========================================================================== */
 
 :root {
-  /* 默认主题：晴空蔚蓝 (Sky) - 清澈利落的原生 Android 质感 */
-  --md-primary: #1a73e8;
+  /* 默认主题：晴空蓝 (Sky) - 纯正清澈蔚蓝 */
+  --md-primary: #2563eb;
   --md-on-primary: #ffffff;
-  --md-primary-container: #d3e3fd;
-  --md-on-primary-container: #062e6f;
+  --md-primary-container: #dbeafe;
+  --md-on-primary-container: #0c2d7a;
   --md-secondary: #3b5998;
-  --md-secondary-container: #e4effe;
-  --md-on-secondary-container: #0b3578;
+  --md-secondary-container: #e6f0ff;
+  --md-on-secondary-container: #143a8a;
 
   --md-surface: #ffffff;
   --md-surface-container-lowest: #ffffff;
   --md-surface-container-low: #f4f8ff;
-  --md-surface-container: #eaf1fb;
-  --md-surface-container-high: #e1ebfa;
-  --md-surface-container-highest: #d4e3f8;
+  --md-surface-container: #eaf1fe;
+  --md-surface-container-high: #e0ebfd;
+  --md-surface-container-highest: #d2e2fc;
 
   /* 清晰的素描黑白灰层次：亮部净透、暗部沉实 */
   --md-on-surface: #111827;
@@ -33,7 +33,7 @@
   --md-quote-bg: #f2f7ff;
   --md-highlight-bg: #fef08a;
   --md-highlight-text: #422006;
-  --md-danger: #dc2626;
+  --md-danger: #e53935;
 
   --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
   --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
@@ -56,11 +56,11 @@
   --topbar-height: 60px;
 }
 
-/* ---------- 配色 1：晴空蔚蓝 (Sky) 深色 ---------- */
+/* ---------- 配色 1：晴空蓝 (Sky) 深色 ---------- */
 [data-palette="sky"][data-theme="dark"] {
-  --md-primary: #66a6ff;
-  --md-on-primary: #041e49;
-  --md-primary-container: #15428a;
+  --md-primary: #60a5fa;
+  --md-on-primary: #06214d;
+  --md-primary-container: #174691;
   --md-on-primary-container: #dbeafe;
   --md-secondary-container: #1c3152;
   --md-on-secondary-container: #dbeafe;
@@ -87,82 +87,82 @@
   --md-danger: #f87171;
 }
 
-/* ---------- 配色 2：薄荷晴绿 (Mint / Sage) 浅色 ---------- */
+/* ---------- 配色 2：薄荷绿 (Mint / Sage) 纯正清新薄荷 ---------- */
 [data-palette="sage"] {
-  --md-primary: #0f9d58;
+  --md-primary: #00b37e;
   --md-on-primary: #ffffff;
-  --md-primary-container: #c7f6dc;
-  --md-on-primary-container: #033d20;
-  --md-secondary-container: #dff9eb;
-  --md-on-secondary-container: #064e2b;
+  --md-primary-container: #c8f7e6;
+  --md-on-primary-container: #02402c;
+  --md-secondary-container: #e0faf0;
+  --md-on-secondary-container: #04593e;
 
   --md-surface: #ffffff;
   --md-surface-container-lowest: #ffffff;
-  --md-surface-container-low: #f2fbf6;
-  --md-surface-container: #e6f6ee;
-  --md-surface-container-high: #d9f1e5;
-  --md-surface-container-highest: #c9ebd9;
+  --md-surface-container-low: #f2fcf8;
+  --md-surface-container: #e5f7f0;
+  --md-surface-container-high: #d7f2e7;
+  --md-surface-container-highest: #c5ebdc;
 
-  --md-code-bg: #eff9f3;
-  --md-quote-bg: #f1fbf5;
+  --md-code-bg: #eefaf5;
+  --md-quote-bg: #f0fbf7;
 }
 
 [data-palette="sage"][data-theme="dark"] {
-  --md-primary: #4ade80;
-  --md-on-primary: #032e16;
-  --md-primary-container: #115e34;
-  --md-on-primary-container: #dcfce7;
-  --md-secondary-container: #173a27;
+  --md-primary: #34d399;
+  --md-on-primary: #022c1e;
+  --md-primary-container: #0a6144;
+  --md-on-primary-container: #d1fae5;
+  --md-secondary-container: #143b2e;
   --md-on-secondary-container: #d1fae5;
 
-  --md-surface: #0d1511;
-  --md-surface-container-lowest: #121c17;
-  --md-surface-container-low: #0c1410;
-  --md-surface-container: #18261f;
-  --md-surface-container-high: #203229;
-  --md-surface-container-highest: #294035;
+  --md-surface: #0d1512;
+  --md-surface-container-lowest: #121c18;
+  --md-surface-container-low: #0c1411;
+  --md-surface-container: #182621;
+  --md-surface-container-high: #20332c;
+  --md-surface-container-highest: #294138;
 
-  --md-on-surface: #f0fdf4;
-  --md-on-surface-body: #e2f5e9;
-  --md-on-surface-variant: #bbf7d0;
-  --md-on-surface-muted: #86a895;
-  --md-outline: #527360;
-  --md-outline-variant: #2c4738;
-  --md-divider: rgba(240, 253, 244, 0.09);
+  --md-on-surface: #ecfdf5;
+  --md-on-surface-body: #dff6ec;
+  --md-on-surface-variant: #a7f3d0;
+  --md-on-surface-muted: #7fa899;
+  --md-outline: #4d7567;
+  --md-outline-variant: #294a3f;
+  --md-divider: rgba(236, 253, 245, 0.09);
 
-  --md-code-bg: #17251e;
-  --md-quote-bg: #14241c;
+  --md-code-bg: #172620;
+  --md-quote-bg: #13241e;
   --md-highlight-bg: rgba(250, 204, 21, 0.28);
   --md-highlight-text: #fef08a;
   --md-danger: #f87171;
 }
 
-/* ---------- 配色 3：蜜桃珊瑚 (Coral / Clay) 浅色 ---------- */
+/* ---------- 配色 3：蜜桃橙 (Peach / Clay) 纯正明快暖橙 ---------- */
 [data-palette="clay"] {
-  --md-primary: #e85d2a;
+  --md-primary: #ff6b35;
   --md-on-primary: #ffffff;
-  --md-primary-container: #ffdfd0;
-  --md-on-primary-container: #5c1900;
-  --md-secondary-container: #ffede5;
-  --md-on-secondary-container: #7c2404;
+  --md-primary-container: #ffe1d4;
+  --md-on-primary-container: #661d00;
+  --md-secondary-container: #ffefe8;
+  --md-on-secondary-container: #8a2903;
 
   --md-surface: #ffffff;
   --md-surface-container-lowest: #ffffff;
-  --md-surface-container-low: #fff7f4;
-  --md-surface-container: #fdeee7;
-  --md-surface-container-high: #fae4da;
-  --md-surface-container-highest: #f6d8ca;
+  --md-surface-container-low: #fff8f5;
+  --md-surface-container: #feefe8;
+  --md-surface-container-high: #fce4d9;
+  --md-surface-container-highest: #f8d7c8;
 
-  --md-code-bg: #fcf2ed;
+  --md-code-bg: #fdf2ed;
   --md-quote-bg: #fff5f0;
 }
 
 [data-palette="clay"][data-theme="dark"] {
-  --md-primary: #fb923c;
-  --md-on-primary: #431407;
-  --md-primary-container: #7c2d12;
+  --md-primary: #ff8c5a;
+  --md-on-primary: #471402;
+  --md-primary-container: #852d0c;
   --md-on-primary-container: #ffedd5;
-  --md-secondary-container: #3f2217;
+  --md-secondary-container: #422216;
   --md-on-secondary-container: #fed7aa;
 
   --md-surface: #16110e;
@@ -187,33 +187,33 @@
   --md-danger: #f87171;
 }
 
-/* ---------- 配色 4：鸢尾晴紫 (Iris / Lavender) 浅色 ---------- */
+/* ---------- 配色 4：鸢尾紫 (Iris / Lavender) 纯正澄澈紫 ---------- */
 [data-palette="lavender"] {
-  --md-primary: #6d4aff;
+  --md-primary: #7c3aed;
   --md-on-primary: #ffffff;
-  --md-primary-container: #e4dcff;
-  --md-on-primary-container: #210a70;
-  --md-secondary-container: #eee9ff;
-  --md-on-secondary-container: #311b92;
+  --md-primary-container: #e9ddff;
+  --md-on-primary-container: #2b0973;
+  --md-secondary-container: #f1ebff;
+  --md-on-secondary-container: #3d1296;
 
   --md-surface: #ffffff;
   --md-surface-container-lowest: #ffffff;
-  --md-surface-container-low: #f6f4ff;
-  --md-surface-container: #ede9fe;
-  --md-surface-container-high: #e4ddfe;
-  --md-surface-container-highest: #d9cffc;
+  --md-surface-container-low: #f8f5ff;
+  --md-surface-container: #efeaff;
+  --md-surface-container-high: #e6ddfe;
+  --md-surface-container-highest: #dacdfc;
 
-  --md-code-bg: #f3f0fe;
-  --md-quote-bg: #f5f2ff;
+  --md-code-bg: #f4f0fe;
+  --md-quote-bg: #f6f2ff;
 }
 
 [data-palette="lavender"][data-theme="dark"] {
   --md-primary: #a78bfa;
   --md-on-primary: #210b66;
-  --md-primary-container: #4527a0;
+  --md-primary-container: #4c1d95;
   --md-on-primary-container: #ede9fe;
-  --md-secondary-container: #2a214a;
-  --md-on-secondary-container: #e9e4ff;
+  --md-secondary-container: #2b1f4d;
+  --md-on-secondary-container: #ede9fe;
 
   --md-surface: #12101a;
   --md-surface-container-lowest: #181523;
@@ -237,132 +237,132 @@
   --md-danger: #f87171;
 }
 
-/* ---------- 配色 5：冰川青 (Cyan) ---------- */
+/* ---------- 配色 5：冰川青 (Cyan) 纯正透亮天青 ---------- */
 [data-palette="cyan"] {
-  --md-primary: #0891b2;
+  --md-primary: #00acc1;
   --md-on-primary: #ffffff;
-  --md-primary-container: #cbf5fc;
-  --md-on-primary-container: #043847;
-  --md-secondary-container: #e0f8fd;
-  --md-on-secondary-container: #064e63;
+  --md-primary-container: #ccf5fa;
+  --md-on-primary-container: #003b45;
+  --md-secondary-container: #e2f9fc;
+  --md-on-secondary-container: #005461;
 
   --md-surface: #ffffff;
   --md-surface-container-lowest: #ffffff;
-  --md-surface-container-low: #f2fbfd;
-  --md-surface-container: #e5f6fa;
-  --md-surface-container-high: #d8f0f6;
-  --md-surface-container-highest: #c7e8f1;
+  --md-surface-container-low: #f2fcfe;
+  --md-surface-container: #e5f7fa;
+  --md-surface-container-high: #d6f1f6;
+  --md-surface-container-highest: #c4e9f0;
 
-  --md-code-bg: #eef9fc;
-  --md-quote-bg: #f0fafc;
+  --md-code-bg: #eefafc;
+  --md-quote-bg: #f0fbfd;
 }
 
 [data-palette="cyan"][data-theme="dark"] {
-  --md-primary: #38bdf8;
-  --md-on-primary: #032c3d;
-  --md-primary-container: #0c5670;
+  --md-primary: #22d3ee;
+  --md-on-primary: #022c33;
+  --md-primary-container: #095b69;
   --md-on-primary-container: #cffafe;
-  --md-secondary-container: #133544;
+  --md-secondary-container: #123842;
   --md-on-secondary-container: #cffafe;
 
-  --md-surface: #0c1419;
-  --md-surface-container-lowest: #111c22;
-  --md-surface-container-low: #0b1217;
-  --md-surface-container: #17252d;
-  --md-surface-container-high: #1f313c;
-  --md-surface-container-highest: #283f4d;
+  --md-surface: #0c1418;
+  --md-surface-container-lowest: #111c21;
+  --md-surface-container-low: #0b1216;
+  --md-surface-container: #17262d;
+  --md-surface-container-high: #1f333c;
+  --md-surface-container-highest: #28414d;
 
-  --md-on-surface: #f0faff;
-  --md-on-surface-body: #dff2fa;
-  --md-on-surface-variant: #bae6fd;
-  --md-on-surface-muted: #7ea3b5;
-  --md-outline: #4d7385;
-  --md-outline-variant: #254352;
-  --md-divider: rgba(240, 250, 255, 0.09);
+  --md-on-surface: #ecfeff;
+  --md-on-surface-body: #dcf5f8;
+  --md-on-surface-variant: #a5f3fc;
+  --md-on-surface-muted: #7ca4ad;
+  --md-outline: #4c7580;
+  --md-outline-variant: #25464f;
+  --md-divider: rgba(236, 254, 255, 0.09);
 
-  --md-code-bg: #16242c;
-  --md-quote-bg: #13232b;
+  --md-code-bg: #16252c;
+  --md-quote-bg: #13242b;
   --md-highlight-bg: rgba(250, 204, 21, 0.28);
   --md-highlight-text: #fef08a;
   --md-danger: #f87171;
 }
 
-/* ---------- 配色 6：青柠酪 (Lime) ---------- */
+/* ---------- 配色 6：青柠绿 (Lime) 纯正鲜活嫩绿 ---------- */
 [data-palette="lime"] {
-  --md-primary: #65a30d;
+  --md-primary: #52c41a;
   --md-on-primary: #ffffff;
-  --md-primary-container: #e3f9be;
-  --md-on-primary-container: #264000;
-  --md-secondary-container: #eefcd7;
-  --md-on-secondary-container: #335405;
+  --md-primary-container: #ddf8c8;
+  --md-on-primary-container: #174500;
+  --md-secondary-container: #ecfce0;
+  --md-on-secondary-container: #225e04;
 
   --md-surface: #ffffff;
   --md-surface-container-lowest: #ffffff;
-  --md-surface-container-low: #f7fcf0;
-  --md-surface-container: #eff8e3;
-  --md-surface-container-high: #e6f3d4;
-  --md-surface-container-highest: #daecc2;
+  --md-surface-container-low: #f6fdf1;
+  --md-surface-container: #ecf9e3;
+  --md-surface-container-high: #e1f5d3;
+  --md-surface-container-highest: #d3efbe;
 
-  --md-code-bg: #f4faeb;
-  --md-quote-bg: #f5fced;
+  --md-code-bg: #f3fbed;
+  --md-quote-bg: #f5fdef;
 }
 
 [data-palette="lime"][data-theme="dark"] {
-  --md-primary: #a3e635;
-  --md-on-primary: #1c2e02;
-  --md-primary-container: #3c5c07;
-  --md-on-primary-container: #ecfccb;
-  --md-secondary-container: #27380e;
-  --md-on-secondary-container: #e4f9be;
+  --md-primary: #84e148;
+  --md-on-primary: #123000;
+  --md-primary-container: #2b6607;
+  --md-on-primary-container: #e4fccf;
+  --md-secondary-container: #1f3d0e;
+  --md-on-secondary-container: #ddf8c8;
 
-  --md-surface: #11150d;
-  --md-surface-container-lowest: #171c12;
-  --md-surface-container-low: #0f130b;
-  --md-surface-container: #1f2618;
-  --md-surface-container-high: #293320;
-  --md-surface-container-highest: #344129;
+  --md-surface: #0f150c;
+  --md-surface-container-lowest: #151d11;
+  --md-surface-container-low: #0e130b;
+  --md-surface-container: #1d2718;
+  --md-surface-container-high: #263420;
+  --md-surface-container-highest: #314229;
 
-  --md-on-surface: #f7fee7;
-  --md-on-surface-body: #eaf5d5;
-  --md-on-surface-variant: #d0e8a5;
-  --md-on-surface-muted: #93a872;
-  --md-outline: #647848;
-  --md-outline-variant: #3b4a26;
-  --md-divider: rgba(247, 254, 231, 0.09);
+  --md-on-surface: #f4feee;
+  --md-on-surface-body: #e5f5dc;
+  --md-on-surface-variant: #c6eba9;
+  --md-on-surface-muted: #8aa876;
+  --md-outline: #5d784b;
+  --md-outline-variant: #364a29;
+  --md-divider: rgba(244, 254, 238, 0.09);
 
-  --md-code-bg: #1e2617;
-  --md-quote-bg: #1c2415;
+  --md-code-bg: #1c2617;
+  --md-quote-bg: #192415;
   --md-highlight-bg: rgba(250, 204, 21, 0.28);
   --md-highlight-text: #fef08a;
   --md-danger: #f87171;
 }
 
-/* ---------- 配色 7：向日葵 (Sunflower) ---------- */
+/* ---------- 配色 7：向日葵 (Sunflower) 纯正明亮向日葵金黄 ---------- */
 [data-palette="sunflower"] {
-  --md-primary: #d97706;
+  --md-primary: #f59e0b;
   --md-on-primary: #ffffff;
-  --md-primary-container: #fef0c0;
-  --md-on-primary-container: #572b00;
-  --md-secondary-container: #fff5d6;
-  --md-on-secondary-container: #783c02;
+  --md-primary-container: #fef3c7;
+  --md-on-primary-container: #633400;
+  --md-secondary-container: #fff7d6;
+  --md-on-secondary-container: #854600;
 
   --md-surface: #ffffff;
   --md-surface-container-lowest: #ffffff;
-  --md-surface-container-low: #fffbf0;
-  --md-surface-container: #fdf4dc;
-  --md-surface-container-high: #faecc8;
-  --md-surface-container-highest: #f6e2b0;
+  --md-surface-container-low: #fffdf2;
+  --md-surface-container: #fef7dc;
+  --md-surface-container-high: #fcefc4;
+  --md-surface-container-highest: #f8e5a8;
 
-  --md-code-bg: #fdf7e6;
-  --md-quote-bg: #fffaeb;
+  --md-code-bg: #fef9e7;
+  --md-quote-bg: #fffbee;
 }
 
 [data-palette="sunflower"][data-theme="dark"] {
   --md-primary: #fbbf24;
   --md-on-primary: #422006;
-  --md-primary-container: #784208;
+  --md-primary-container: #7c4704;
   --md-on-primary-container: #fef3c7;
-  --md-secondary-container: #3d2a0d;
+  --md-secondary-container: #3d2a0b;
   --md-on-secondary-container: #fde68a;
 
   --md-surface: #16130d;
@@ -387,133 +387,133 @@
   --md-danger: #f87171;
 }
 
-/* ---------- 配色 8：樱花粉 (Sakura) ---------- */
+/* ---------- 配色 8：樱花粉 (Sakura) 纯正清甜初樱粉 ---------- */
 [data-palette="sakura"] {
-  --md-primary: #ec4899;
+  --md-primary: #ff6699;
   --md-on-primary: #ffffff;
-  --md-primary-container: #fce0f0;
-  --md-on-primary-container: #630838;
-  --md-secondary-container: #fdecf6;
-  --md-on-secondary-container: #83114d;
+  --md-primary-container: #ffe0ec;
+  --md-on-primary-container: #6b082e;
+  --md-secondary-container: #ffedf4;
+  --md-on-secondary-container: #8f1443;
 
   --md-surface: #ffffff;
   --md-surface-container-lowest: #ffffff;
-  --md-surface-container-low: #fff6fb;
-  --md-surface-container: #fcebf4;
-  --md-surface-container-high: #f9dfed;
-  --md-surface-container-highest: #f5cfe3;
+  --md-surface-container-low: #fff7fa;
+  --md-surface-container: #feebf3;
+  --md-surface-container-high: #fcdfeb;
+  --md-surface-container-highest: #f8cee0;
 
-  --md-code-bg: #fdf1f7;
-  --md-quote-bg: #fff3f9;
+  --md-code-bg: #fef1f6;
+  --md-quote-bg: #fff3f8;
 }
 
 [data-palette="sakura"][data-theme="dark"] {
-  --md-primary: #f472b6;
-  --md-on-primary: #4c0528;
-  --md-primary-container: #83184c;
-  --md-on-primary-container: #fce7f3;
-  --md-secondary-container: #3e192d;
-  --md-on-secondary-container: #fbcfe8;
+  --md-primary: #ff85b3;
+  --md-on-primary: #4d0420;
+  --md-primary-container: #8c1745;
+  --md-on-primary-container: #ffe0ec;
+  --md-secondary-container: #42182a;
+  --md-on-secondary-container: #ffd1e3;
 
-  --md-surface: #171015;
-  --md-surface-container-lowest: #1e151b;
+  --md-surface: #171014;
+  --md-surface-container-lowest: #1e151a;
   --md-surface-container-low: #140e12;
-  --md-surface-container: #281c24;
-  --md-surface-container-high: #34242f;
-  --md-surface-container-highest: #422e3b;
+  --md-surface-container: #281c23;
+  --md-surface-container-high: #34242d;
+  --md-surface-container-highest: #422e39;
 
-  --md-on-surface: #fdf2f8;
-  --md-on-surface-body: #f5dfeb;
-  --md-on-surface-variant: #e3bed2;
-  --md-on-surface-muted: #ab879b;
-  --md-outline: #7a596c;
-  --md-outline-variant: #4a3140;
-  --md-divider: rgba(253, 242, 248, 0.09);
+  --md-on-surface: #fff0f6;
+  --md-on-surface-body: #f5dfe9;
+  --md-on-surface-variant: #e3bed0;
+  --md-on-surface-muted: #ab8798;
+  --md-outline: #7a5969;
+  --md-outline-variant: #4a313e;
+  --md-divider: rgba(255, 240, 246, 0.09);
 
-  --md-code-bg: #271b23;
-  --md-quote-bg: #261822;
+  --md-code-bg: #271b22;
+  --md-quote-bg: #261820;
   --md-highlight-bg: rgba(250, 204, 21, 0.28);
   --md-highlight-text: #fef08a;
   --md-danger: #f87171;
 }
 
-/* ---------- 配色 9：山茶红 (Camellia) ---------- */
+/* ---------- 配色 9：山茶红 (Camellia) 纯正明艳正红 ---------- */
 [data-palette="camellia"] {
-  --md-primary: #e11d48;
+  --md-primary: #e53935;
   --md-on-primary: #ffffff;
-  --md-primary-container: #ffdce3;
-  --md-on-primary-container: #5c0419;
-  --md-secondary-container: #ffebef;
-  --md-on-secondary-container: #880d29;
+  --md-primary-container: #ffdad9;
+  --md-on-primary-container: #5e0807;
+  --md-secondary-container: #ffebe9;
+  --md-on-secondary-container: #8a1412;
 
   --md-surface: #ffffff;
   --md-surface-container-lowest: #ffffff;
-  --md-surface-container-low: #fff5f7;
-  --md-surface-container: #fdebee;
-  --md-surface-container-high: #fadfe4;
-  --md-surface-container-highest: #f7cfd7;
+  --md-surface-container-low: #fff6f6;
+  --md-surface-container: #fdeceb;
+  --md-surface-container-high: #fae0df;
+  --md-surface-container-highest: #f6d0cf;
 
-  --md-code-bg: #fcf0f2;
-  --md-quote-bg: #fff2f4;
+  --md-code-bg: #fcf1f0;
+  --md-quote-bg: #fff3f2;
 }
 
 [data-palette="camellia"][data-theme="dark"] {
-  --md-primary: #fb7185;
-  --md-on-primary: #4c0514;
-  --md-primary-container: #88132d;
-  --md-on-primary-container: #ffe4e6;
-  --md-secondary-container: #3f1821;
-  --md-on-secondary-container: #fecdd3;
+  --md-primary: #ff6b66;
+  --md-on-primary: #4d0705;
+  --md-primary-container: #8c1816;
+  --md-on-primary-container: #ffdad9;
+  --md-secondary-container: #421918;
+  --md-on-secondary-container: #ffc9c7;
 
-  --md-surface: #171012;
-  --md-surface-container-lowest: #1f1518;
-  --md-surface-container-low: #140e10;
-  --md-surface-container: #291c20;
-  --md-surface-container-high: #36242a;
-  --md-surface-container-highest: #442e35;
+  --md-surface: #171010;
+  --md-surface-container-lowest: #1f1515;
+  --md-surface-container-low: #140e0e;
+  --md-surface-container: #291c1c;
+  --md-surface-container-high: #362424;
+  --md-surface-container-highest: #442e2e;
 
-  --md-on-surface: #fff1f2;
-  --md-on-surface-body: #f5dfe2;
-  --md-on-surface-variant: #e3bfc4;
-  --md-on-surface-muted: #ab878d;
-  --md-outline: #7a595f;
-  --md-outline-variant: #4a3136;
-  --md-divider: rgba(255, 241, 242, 0.09);
+  --md-on-surface: #fff2f2;
+  --md-on-surface-body: #f5dfdf;
+  --md-on-surface-variant: #e3bfbf;
+  --md-on-surface-muted: #ab8787;
+  --md-outline: #7a5959;
+  --md-outline-variant: #4a3131;
+  --md-divider: rgba(255, 242, 242, 0.09);
 
-  --md-code-bg: #281b1f;
-  --md-quote-bg: #26181c;
+  --md-code-bg: #281b1b;
+  --md-quote-bg: #261818;
   --md-highlight-bg: rgba(250, 204, 21, 0.28);
   --md-highlight-text: #fef08a;
   --md-danger: #f87171;
 }
 
-/* ---------- 配色 10：丁香紫 (Lilac) ---------- */
+/* ---------- 配色 10：丁香紫 (Lilac) 纯正柔亮丁香紫 ---------- */
 [data-palette="lilac"] {
-  --md-primary: #a855f7;
+  --md-primary: #b35cff;
   --md-on-primary: #ffffff;
-  --md-primary-container: #f1dfff;
-  --md-on-primary-container: #430a78;
-  --md-secondary-container: #f7ecff;
-  --md-on-secondary-container: #5c149e;
+  --md-primary-container: #f2e0ff;
+  --md-on-primary-container: #47087a;
+  --md-secondary-container: #f8eeff;
+  --md-on-secondary-container: #6312a6;
 
   --md-surface: #ffffff;
   --md-surface-container-lowest: #ffffff;
-  --md-surface-container-low: #faf5ff;
-  --md-surface-container: #f3eafd;
-  --md-surface-container-high: #ebddfc;
-  --md-surface-container-highest: #e1cdf9;
+  --md-surface-container-low: #fbf6ff;
+  --md-surface-container: #f4ebfe;
+  --md-surface-container-high: #ecdffc;
+  --md-surface-container-highest: #e2cff9;
 
-  --md-code-bg: #f6f0fe;
+  --md-code-bg: #f7f1fe;
   --md-quote-bg: #f9f3ff;
 }
 
 [data-palette="lilac"][data-theme="dark"] {
-  --md-primary: #c084fc;
-  --md-on-primary: #350861;
-  --md-primary-container: #6320a3;
-  --md-on-primary-container: #f3e8ff;
-  --md-secondary-container: #311d4a;
-  --md-on-secondary-container: #e9d5ff;
+  --md-primary: #c98cff;
+  --md-on-primary: #370661;
+  --md-primary-container: #691da8;
+  --md-on-primary-container: #f3e5ff;
+  --md-secondary-container: #331d4d;
+  --md-on-secondary-container: #ebd4ff;
 
   --md-surface: #14101a;
   --md-surface-container-lowest: #1b1524;
@@ -537,51 +537,51 @@
   --md-danger: #f87171;
 }
 
-/* ---------- 配色 11：克莱因靛 (Indigo) ---------- */
+/* ---------- 配色 11：克莱因蓝 (Indigo) 纯正饱满国际克莱因蓝 ---------- */
 [data-palette="indigo"] {
-  --md-primary: #4338ca;
+  --md-primary: #0038d9;
   --md-on-primary: #ffffff;
-  --md-primary-container: #dce1ff;
-  --md-on-primary-container: #111066;
-  --md-secondary-container: #eaedff;
-  --md-on-secondary-container: #221d8a;
+  --md-primary-container: #d8e2ff;
+  --md-on-primary-container: #001866;
+  --md-secondary-container: #e8eeff;
+  --md-on-secondary-container: #002799;
 
   --md-surface: #ffffff;
   --md-surface-container-lowest: #ffffff;
-  --md-surface-container-low: #f4f6ff;
-  --md-surface-container: #eaeeff;
-  --md-surface-container-high: #dfe5fe;
-  --md-surface-container-highest: #d1d9fc;
+  --md-surface-container-low: #f4f7ff;
+  --md-surface-container: #e9efff;
+  --md-surface-container-high: #dde6ff;
+  --md-surface-container-highest: #cfdcff;
 
-  --md-code-bg: #f0f2fe;
-  --md-quote-bg: #f2f4ff;
+  --md-code-bg: #eff3ff;
+  --md-quote-bg: #f1f5ff;
 }
 
 [data-palette="indigo"][data-theme="dark"] {
-  --md-primary: #818cf8;
-  --md-on-primary: #141259;
-  --md-primary-container: #2e2994;
-  --md-on-primary-container: #e0e7ff;
-  --md-secondary-container: #20234d;
-  --md-on-secondary-container: #c7d2fe;
+  --md-primary: #5c8aff;
+  --md-on-primary: #001966;
+  --md-primary-container: #0a2fa6;
+  --md-on-primary-container: #dce5ff;
+  --md-secondary-container: #182757;
+  --md-on-secondary-container: #c7d6ff;
 
-  --md-surface: #0f111c;
-  --md-surface-container-lowest: #151726;
-  --md-surface-container-low: #0d0f19;
-  --md-surface-container: #1c2033;
-  --md-surface-container-high: #242942;
-  --md-surface-container-highest: #2e3454;
+  --md-surface: #0e111c;
+  --md-surface-container-lowest: #141826;
+  --md-surface-container-low: #0c0f19;
+  --md-surface-container: #1b2033;
+  --md-surface-container-high: #232a42;
+  --md-surface-container-highest: #2d3554;
 
   --md-on-surface: #eef2ff;
-  --md-on-surface-body: #dfe5fa;
-  --md-on-surface-variant: #c1cbf0;
-  --md-on-surface-muted: #8a94bd;
-  --md-outline: #5d6791;
-  --md-outline-variant: #32395c;
+  --md-on-surface-body: #dfe6fa;
+  --md-on-surface-variant: #c1cdf0;
+  --md-on-surface-muted: #8a95bd;
+  --md-outline: #5d6891;
+  --md-outline-variant: #323b5c;
   --md-divider: rgba(238, 242, 255, 0.09);
 
-  --md-code-bg: #1b1f33;
-  --md-quote-bg: #191d33;
+  --md-code-bg: #1a1f33;
+  --md-quote-bg: #181e33;
   --md-highlight-bg: rgba(250, 204, 21, 0.28);
   --md-highlight-text: #fef08a;
   --md-danger: #f87171;
@@ -1530,41 +1530,19 @@ button, input, textarea {
   background: var(--md-surface-container);
 }
 
-.save-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  font-size: 11.5px;
-  font-weight: 500;
+/* 极简保存状态轻文字（无胶囊、无圆点） */
+.save-status-text {
+  font-size: 12px;
+  font-weight: 400;
   color: var(--md-on-surface-muted);
-  background: var(--md-surface-container-low);
+  white-space: nowrap;
   flex-shrink: 0;
-  transition: background-color 0.2s, color 0.2s;
+  transition: color 0.2s;
 }
 
-.save-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #10b981;
-  transition: background-color 0.2s;
-}
-
-.save-chip.unsaved {
-  background: var(--md-primary-container);
-  color: var(--md-on-primary-container);
-}
-
-.save-chip.unsaved .save-dot {
-  background: var(--md-primary);
-  animation: pulseDot 1.4s infinite;
-}
-
-@keyframes pulseDot {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.4; transform: scale(0.75); }
+.save-status-text.unsaved {
+  color: var(--md-primary);
+  font-weight: 500;
 }
 
 /* 中间视图切换胶囊 (M3 Segmented Button) */
@@ -2388,6 +2366,14 @@ body.font-serif .markdown-body {
   margin: 5px 8px;
 }
 
+.menu-meta-row {
+  padding: 7px 12px 5px;
+  font-size: 11.5px;
+  color: var(--md-on-surface-muted);
+  line-height: 1.5;
+  user-select: text;
+}
+
 /* 选中文本后的悬浮格式气泡 */
 .selection-toolbar {
   position: fixed;
@@ -2444,9 +2430,9 @@ body.font-serif .markdown-body {
   color: #e11d48;
 }
 
-/* 游戏存档式 3 槽位版本面板 */
+/* 极简 3 档版本存档面板 */
 .slots-popover {
-  width: 316px;
+  width: 320px;
   padding: 14px;
 }
 
@@ -2457,7 +2443,11 @@ body.font-serif .markdown-body {
 }
 
 .slot-card {
-  padding: 11px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
   border-radius: 16px;
   background: var(--md-surface-container-low);
   border: 1px solid var(--md-divider);
@@ -2465,69 +2455,75 @@ body.font-serif .markdown-body {
 }
 
 .slot-card.filled {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
   background: var(--md-surface-container-lowest);
   border-color: color-mix(in srgb, var(--md-primary) 26%, var(--md-divider));
 }
 
-.slot-card-top {
+.slot-row-main {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 8px;
-  margin-bottom: 5px;
-}
-
-.slot-name {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--md-on-surface);
+  min-width: 0;
+  flex: 1;
 }
 
 .slot-badge {
   display: inline-grid;
   place-items: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 7px;
+  width: 22px;
+  height: 22px;
+  border-radius: 8px;
   background: var(--md-primary-container);
   color: var(--md-on-primary-container);
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 700;
+  flex-shrink: 0;
 }
 
-.slot-meta {
-  font-size: 11px;
-  color: var(--md-on-surface-muted);
+.slot-status-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
 }
 
-.slot-preview {
-  font-size: 12px;
-  color: var(--md-on-surface-variant);
-  line-height: 1.45;
-  margin-bottom: 9px;
+.slot-title-text {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--md-on-surface);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.slot-empty-text {
-  font-size: 12px;
+.slot-idle-text {
+  font-size: 13px;
   color: var(--md-on-surface-muted);
-  margin-bottom: 9px;
+}
+
+.slot-time-text {
+  font-size: 11px;
+  color: var(--md-on-surface-muted);
+  margin-top: 1px;
 }
 
 .slot-actions {
   display: flex;
   align-items: center;
   gap: 6px;
+  flex-shrink: 0;
+}
+
+.slot-card.filled .slot-actions {
+  padding-left: 30px;
 }
 
 .slot-btn {
   height: 28px;
-  padding: 0 11px;
+  padding: 0 12px;
   border: none;
   border-radius: 999px;
   font-size: 12px;

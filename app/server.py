@@ -140,9 +140,11 @@ def scan_local_folder(folder_path: str) -> dict:
                 rel_p = os.path.relpath(full_p, norm_root).replace("\\", "/")
                 try:
                     mtime = int(os.path.getmtime(full_p) * 1000)
+                    ctime = int(os.path.getctime(full_p) * 1000)
                 except OSError:
                     mtime = 0
-                files.append({"path": full_p, "name": fn, "relativePath": rel_p, "mtime": mtime})
+                    ctime = 0
+                files.append({"path": full_p, "name": fn, "relativePath": rel_p, "mtime": mtime, "ctime": ctime})
     files.sort(key=lambda item: item["relativePath"].lower())
     return {
         "ok": True,
@@ -168,6 +170,7 @@ def read_local_file(path: str) -> dict:
                 "name": os.path.basename(norm),
                 "content": content,
                 "mtime": int(os.path.getmtime(norm) * 1000),
+                "ctime": int(os.path.getctime(norm) * 1000),
             }
         except UnicodeDecodeError:
             continue

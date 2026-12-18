@@ -87,13 +87,11 @@
     btnOpenFolder: document.getElementById("btnOpenFolder"),
     autoSaveToggle: document.getElementById("autoSaveToggle"),
     autoSaveSwitch: document.getElementById("autoSaveSwitch"),
-    storageBadge: document.getElementById("storageBadge"),
 
     btnToggleSidebar: document.getElementById("btnToggleSidebar"),
     btnCloseSidebarMobile: document.getElementById("btnCloseSidebarMobile"),
     docTitleInput: document.getElementById("docTitleInput"),
-    saveChip: document.getElementById("saveChip"),
-    saveChipText: document.getElementById("saveChipText"),
+    saveStatusText: document.getElementById("saveStatusText"),
     btnUndo: document.getElementById("btnUndo"),
     btnRedo: document.getElementById("btnRedo"),
     btnSave: document.getElementById("btnSave"),
@@ -121,12 +119,10 @@
 
     statWords: document.getElementById("statWords"),
     statReadTime: document.getElementById("statReadTime"),
-    statSource: document.getElementById("statSource"),
     btnFocusMode: document.getElementById("btnFocusMode"),
     btnExitFocus: document.getElementById("btnExitFocus"),
 
     appearancePopover: document.getElementById("appearancePopover"),
-    activePaletteLabel: document.getElementById("activePaletteLabel"),
     morePopover: document.getElementById("morePopover"),
     btnFontSmaller: document.getElementById("btnFontSmaller"),
     btnFontLarger: document.getElementById("btnFontLarger"),
@@ -141,6 +137,7 @@
     btnPrintPdf: document.getElementById("btnPrintPdf"),
     btnCopyMarkdown: document.getElementById("btnCopyMarkdown"),
     btnLoadGuide: document.getElementById("btnLoadGuide"),
+    docCreatedAtRow: document.getElementById("docCreatedAtRow"),
 
     modalBackdrop: document.getElementById("modalBackdrop"),
     modalTitle: document.getElementById("modalTitle"),
@@ -490,7 +487,7 @@
     els.fontSizeValue.textContent = `${state.prefs.fontSize}px`;
     els.serifSwitch.classList.toggle("on", state.prefs.serif);
     els.serifSwitch.setAttribute("aria-checked", String(state.prefs.serif));
-    els.autoSaveSwitch.classList.toggle("on", state.prefs.autoSave);
+    syncAutoSaveSwitchVisual();
 
     const isDark = state.prefs.theme === "dark";
     els.iconSun.style.display = isDark ? "block" : "none";
@@ -499,9 +496,6 @@
     document.querySelectorAll(".palette-swatch").forEach((btn) => {
       const isActive = btn.dataset.palettePick === state.prefs.palette;
       btn.classList.toggle("active", isActive);
-      if (isActive && els.activePaletteLabel) {
-        els.activePaletteLabel.textContent = btn.dataset.paletteName || btn.title || "";
-      }
     });
 
     setViewMode(state.prefs.mode, false);
@@ -694,30 +688,59 @@
     return [null, null, null];
   }
 
-  function formatSlotTime(ts) {
-    const d = new Date(ts);
-    const pad = (n) => String(n).padStart(2, "0");
-    return `${d.getMonth() + 1}月${d.getDate()}日 ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  function isSameCalendarDay(a, b) {
+    return (
+      a.getFullYear() === b.getFullYear() &&
+      a.getMonth() === b.getMonth() &&
+      a.getDate() === b.getDate()
+    );
   }
 
-  function formatRelativeChineseTime(ts) {
+  function formatYmd(d) {
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  }
+
+  function formatHm(d) {
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  // 左侧列表时间格式：未过当天仅显示 HH:mm，已过当天仅显示 yyyy-mm-dd
+  function formatSidebarTime(ts) {
+    if (!ts) return "";
+    const now = new Date();
+    const d = new Date(ts);
+    return isSameCalendarDay(now, d) ? formatHm(d) : formatYmd(d);
+  }
+
+  // 存档位时间格式：当天显示 HH:mm，跨天显示 yyyy-mm-dd HH:mm
+  function formatSlotTime(ts) {
+    if (!ts) return "";
+    const now = new Date();
+    const d = new Date(ts);
+    return isSameCalendarDay(now, d) ? formatHm(d) : `${formatYmd(d)} ${formatHm(d)}`;
+  }
+
+  // 顶栏相对时长：未过 1h 显示分钟，未过今日显示小时数，超过今日显示天数
+  function formatRelativeDurationForSave(ts) {
     if (!ts) return "刚刚";
     const now = new Date();
     const d = new Date(ts);
-    const diffMs = now.getTime() - d.getTime();
-    if (diffMs < 60 * 1000 && diffMs >= -10000) return "刚刚";
+    const diffMs = Math.max(0, now.getTime() - d.getTime());
 
-    const pad = (n) => String(n).padStart(2, "0");
-    const hm = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
-    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-    const yesterdayStart = todayStart - 24 * 60 * 60 * 1000;
-
-    if (d.getTime() >= todayStart) return `今天 ${hm}`;
-    if (d.getTime() >= yesterdayStart) return `昨天 ${hm}`;
-    if (d.getFullYear() === now.getFullYear()) {
-      return `${d.getMonth() + 1}月${d.getDate()}日`;
+    if (isSameCalendarDay(now, d)) {
+      const mins = Math.floor(diffMs / 60000);
+      if (mins < 1) return "刚刚";
+      if (mins < 60) return `${mins} 分钟前`;
+      const hours = Math.floor(mins / 60);
+      return `${hours} 小时前`;
     }
-    return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`;
+
+    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const docDayStart = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+    const days = Math.max(1, Math.round((todayStart - docDayStart) / 86400000));
+    return `${days} 天前`;
   }
 
   function formatFullChineseTime(ts) {
@@ -728,10 +751,13 @@
   }
 
   function buildDocMetaText(doc) {
-    const kind = hasDiskLink(doc) ? "硬盘文件" : "本地草稿";
-    const when = formatRelativeChineseTime(doc.updatedAt);
-    const space = /\d$/.test(when) ? " " : "";
-    return `${kind}，${when}${space}更新`;
+    return formatSidebarTime(doc.updatedAt);
+  }
+
+  function syncAutoSaveSwitchVisual() {
+    if (!els.autoSaveSwitch) return;
+    const isEffectivelyOn = Boolean(state.prefs.autoSave && hasDiskLink(state.activeDoc));
+    els.autoSaveSwitch.classList.toggle("on", isEffectivelyOn);
   }
 
   function updateActiveDocMetaInSidebar() {
@@ -743,12 +769,6 @@
     if (subEl) {
       subEl.textContent = buildDocMetaText(doc);
     }
-  }
-
-  function countWordsFast(text) {
-    const cn = (text.match(/[\u4e00-\u9fa5]/g) || []).length;
-    const en = (text.replace(/[\u4e00-\u9fa5]/g, " ").match(/[a-zA-Z0-9_]+/g) || []).length;
-    return cn + en;
   }
 
   function updateSlotBadge() {
@@ -767,76 +787,87 @@
         if (!slot) {
           return `
             <div class="slot-card">
-              <div class="slot-card-top">
-                <span class="slot-name"><span class="slot-badge">${num}</span>存档位 ${num}</span>
-                <span class="slot-meta">空闲</span>
+              <div class="slot-row-main">
+                <span class="slot-badge">${num}</span>
+                <span class="slot-idle-text">空闲</span>
               </div>
-              <div class="slot-empty-text">还没有存过档，随时可以把当前版本存进来。</div>
               <div class="slot-actions">
-                <button class="slot-btn slot-btn-primary" data-slot-action="save" data-slot-idx="${idx}">存入当前版本</button>
+                <button class="slot-btn slot-btn-primary" data-slot-action="save" data-slot-idx="${idx}">保存</button>
               </div>
             </div>`;
         }
+        const slotName = slot.name || `版本 ${num}`;
         return `
           <div class="slot-card filled">
-            <div class="slot-card-top">
-              <span class="slot-name"><span class="slot-badge">${num}</span>存档位 ${num}</span>
-              <span class="slot-meta">${escapeHtml(formatSlotTime(slot.savedAt))}，共 ${slot.wordCount} 字</span>
+            <div class="slot-row-main">
+              <span class="slot-badge">${num}</span>
+              <div class="slot-status-info">
+                <span class="slot-title-text" title="${escapeHtml(slotName)}">${escapeHtml(slotName)}</span>
+                <span class="slot-time-text">${escapeHtml(formatSlotTime(slot.savedAt))}</span>
+              </div>
             </div>
-            <div class="slot-preview" title="${escapeHtml(slot.preview)}">${escapeHtml(slot.preview || "（空白文稿）")}</div>
             <div class="slot-actions">
-              <button class="slot-btn slot-btn-primary" data-slot-action="load" data-slot-idx="${idx}">读档恢复</button>
-              <button class="slot-btn slot-btn-tonal" data-slot-action="save" data-slot-idx="${idx}">覆盖存档</button>
-              <button class="slot-btn slot-btn-ghost" data-slot-action="clear" data-slot-idx="${idx}">清空</button>
+              <button class="slot-btn slot-btn-primary" data-slot-action="load" data-slot-idx="${idx}">恢复</button>
+              <button class="slot-btn slot-btn-tonal" data-slot-action="save" data-slot-idx="${idx}">保存</button>
+              <button class="slot-btn slot-btn-ghost" data-slot-action="clear" data-slot-idx="${idx}">移除</button>
             </div>
           </div>`;
       })
       .join("");
   }
 
-  function saveToSlot(slotIdx) {
+  async function saveToSlot(slotIdx) {
     const key = getDocSlotKey();
     const slots = getDocSlots().slice();
+    const existing = slots[slotIdx];
+    const defaultName = (existing && existing.name) || `版本 ${slotIdx + 1}`;
+    const chosenName = await showModal({
+      title: `保存到档位 ${slotIdx + 1}`,
+      desc: "给这个版本起个名字，方便日后识别。",
+      input: { value: defaultName, placeholder: `例如：初稿、改完开头` },
+      actions: [
+        { label: "取消", value: null, variant: "ghost" },
+        { label: "确认保存", returnsInput: true, variant: "primary" },
+      ],
+    });
+    if (chosenName === null) return;
+    const finalName = chosenName || defaultName;
     const content = els.editorTextarea.value;
-    const firstLine =
-      content
-        .split("\n")
-        .map((l) => l.replace(/^[#>\-\s*`]+/, "").trim())
-        .find((l) => l.length > 0) || "（空白文稿）";
 
     slots[slotIdx] = {
+      name: finalName,
       content,
       savedAt: Date.now(),
-      wordCount: countWordsFast(content),
-      preview: firstLine.slice(0, 42),
     };
     state.saveSlotsMap[key] = slots;
     persistSaveSlots();
     renderSaveSlots();
-    showToast(`已存入「存档位 ${slotIdx + 1}」`);
+    showToast(`已保存为「${finalName}」`);
   }
 
   function loadFromSlot(slotIdx) {
     const slots = getDocSlots();
     const slot = slots[slotIdx];
     if (!slot) return;
-    // 读档前先把当前内容记进撤销栈，手滑读错档也能一键 Ctrl+Z 撤回！
+    // 恢复前先记入撤销栈，手滑也能一键撤回
     pushHistorySnapshot();
     els.editorTextarea.value = slot.content;
     handleEditorInput(true);
     pushHistorySnapshot();
     closeAllPopovers();
-    showToast(`已读档恢复「存档位 ${slotIdx + 1}」（手滑可点撤销恢复）`);
+    const label = slot.name || `版本 ${slotIdx + 1}`;
+    showToast(`已恢复到「${label}」`);
   }
 
   function clearSlot(slotIdx) {
     const key = getDocSlotKey();
     const slots = getDocSlots().slice();
+    const oldName = (slots[slotIdx] && slots[slotIdx].name) || `档位 ${slotIdx + 1}`;
     slots[slotIdx] = null;
     state.saveSlotsMap[key] = slots;
     persistSaveSlots();
     renderSaveSlots();
-    showToast(`已清空「存档位 ${slotIdx + 1}」`);
+    showToast(`已移除「${oldName}」`);
   }
 
   // ========================================================================
@@ -1034,24 +1065,32 @@
     const doc = state.activeDoc;
     if (!doc) return;
     const linked = hasDiskLink(doc);
+    syncAutoSaveSwitchVisual();
+
+    if (els.docCreatedAtRow) {
+      const createdTs = doc.createdAt || doc.updatedAt || Date.now();
+      els.docCreatedAtRow.textContent = `最初创建于 ${formatFullChineseTime(createdTs)}`;
+    }
+
+    if (!linked) {
+      els.saveStatusText.classList.toggle("unsaved", true);
+      els.saveStatusText.textContent = "未保存到本地";
+      document.title = `• ${doc.name} — MD工作台`;
+      return;
+    }
 
     if (doc.isDirty) {
-      els.saveChip.classList.add("unsaved");
-      els.saveChipText.textContent = state.prefs.autoSave ? "保存中…" : "未保存";
+      els.saveStatusText.classList.add("unsaved");
+      els.saveStatusText.textContent = state.prefs.autoSave ? "正在自动保存…" : "有未保存的更改";
     } else {
-      els.saveChip.classList.remove("unsaved");
-      els.saveChipText.textContent = linked ? "已存至硬盘" : "已自动保存";
+      els.saveStatusText.classList.remove("unsaved");
+      const savedTs = doc.lastSavedAt || doc.updatedAt;
+      const ago = formatRelativeDurationForSave(savedTs);
+      const prefix = doc.lastSavedAuto || state.prefs.autoSave ? "自动保存于" : "保存于";
+      const sep = /^\d/.test(ago) ? " " : "";
+      els.saveStatusText.textContent = `${prefix}${sep}${ago}`;
     }
 
-    if (doc.realPath) {
-      els.statSource.textContent = `本地路径：${doc.realPath}`;
-    } else if (doc.handle) {
-      els.statSource.textContent = doc.folderPath
-        ? `本地目录：${doc.folderPath}`
-        : `已关联本地文件：${doc.name}`;
-    } else {
-      els.statSource.textContent = "本地草稿已自动保护（点右上角「保存」可存为独立 .md 文件）";
-    }
     document.title = `${doc.isDirty ? "• " : ""}${doc.name} — MD工作台`;
   }
 
@@ -1082,7 +1121,9 @@
       id: d.id,
       name: d.name,
       content: d.content,
+      createdAt: d.createdAt || d.updatedAt || Date.now(),
       updatedAt: d.updatedAt,
+      lastSavedAt: d.lastSavedAt || null,
       realPath: d.realPath || null,
       virtualFolderId: d.virtualFolderId || null,
     }));
@@ -1102,7 +1143,7 @@
       persistDraftsToLocalStorage();
     }
     if (hasDiskLink(doc) && doc.isDirty && state.prefs.autoSave) {
-      await saveCurrentDoc(false, true);
+      await saveCurrentDoc(false, true, true);
     }
   }
 
@@ -1114,6 +1155,9 @@
         const validFolderIds = new Set(state.virtualFolders.map((f) => f.id));
         state.drafts = saved.map((d) => ({
           ...d,
+          createdAt: d.createdAt || d.updatedAt || Date.now(),
+          lastSavedAt: d.lastSavedAt || (d.realPath ? d.updatedAt : null),
+          lastSavedAuto: Boolean(d.realPath && state.prefs.autoSave),
           realPath: d.realPath || null,
           virtualFolderId:
             d.virtualFolderId && validFolderIds.has(d.virtualFolderId)
@@ -1129,11 +1173,15 @@
     }
 
     if (state.drafts.length === 0) {
+      const now = Date.now();
       state.drafts.push({
-        id: "welcome-" + Date.now(),
-        name: "欢迎来到MD工作台.md",
+        id: "builtin-guide",
+        name: "MD工作台排版示范指南.md",
         content: WELCOME_MARKDOWN,
-        updatedAt: Date.now(),
+        createdAt: now,
+        updatedAt: now,
+        lastSavedAt: null,
+        lastSavedAuto: false,
         realPath: null,
         virtualFolderId: null,
         handle: null,
@@ -1213,11 +1261,15 @@
       }
     }
 
+    const nowTs = Date.now();
     const newDoc = {
-      id: "draft-" + Date.now(),
+      id: "draft-" + nowTs,
       name: defaultName,
       content: initContent,
-      updatedAt: Date.now(),
+      createdAt: nowTs,
+      updatedAt: nowTs,
+      lastSavedAt: null,
+      lastSavedAuto: false,
       realPath: null,
       virtualFolderId: null,
       handle: null,
@@ -1232,7 +1284,7 @@
     }
     els.editorTextarea.focus();
     els.editorTextarea.setSelectionRange(newDoc.content.length, newDoc.content.length);
-    showToast("已新建一篇空白文稿");
+    showToast("已新建文稿，请先保存到本地硬盘后再开启自动保存");
   }
 
   async function createVirtualFolder() {
@@ -1513,7 +1565,7 @@
           const btn = document.createElement("button");
           btn.className = `file-item${isActive ? " active" : ""}`;
           btn.dataset.docId = item.id;
-          const subLine = item.mtime ? `${formatRelativeChineseTime(item.mtime)}更新` : "目录文档";
+          const subLine = item.mtime ? formatSidebarTime(item.mtime) : "";
           btn.innerHTML = `
             <svg class="file-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
@@ -1521,7 +1573,7 @@
             </svg>
             <div class="file-item-info">
               <span class="file-item-name">${escapeHtml(item.name)}</span>
-              <span class="file-item-sub">${escapeHtml(subLine)}</span>
+              ${subLine ? `<span class="file-item-sub">${escapeHtml(subLine)}</span>` : ""}
             </div>
           `;
           btn.addEventListener("click", () => openFolderFile(item));
@@ -1736,6 +1788,8 @@
             existing.content = res.content;
             existing.updatedAt = res.mtime || existing.updatedAt || Date.now();
           }
+          existing.createdAt = res.ctime || existing.createdAt || existing.updatedAt;
+          existing.lastSavedAt = res.mtime || existing.lastSavedAt || Date.now();
           existing.name = res.name;
           existing.realPath = res.path;
           expandVirtualFolderOfDoc(existing);
@@ -1751,7 +1805,10 @@
             id: "file-" + Date.now(),
             name: res.name,
             content: res.content,
+            createdAt: res.ctime || res.mtime || Date.now(),
             updatedAt: res.mtime || Date.now(),
+            lastSavedAt: res.mtime || Date.now(),
+            lastSavedAuto: false,
             realPath: res.path,
             virtualFolderId: null,
             handle: null,
@@ -1953,7 +2010,10 @@
           id: item.id,
           name: res.name,
           content: res.content,
+          createdAt: res.ctime || res.mtime || Date.now(),
           updatedAt: res.mtime || Date.now(),
+          lastSavedAt: res.mtime || Date.now(),
+          lastSavedAuto: false,
           realPath: res.path,
           handle: null,
           folderPath: `${state.folderName}/${item.relativePath}`,
@@ -1970,7 +2030,10 @@
         id: item.id,
         name: item.name,
         content,
+        createdAt: file.lastModified || Date.now(),
         updatedAt: file.lastModified || Date.now(),
+        lastSavedAt: file.lastModified || Date.now(),
+        lastSavedAuto: false,
         realPath: null,
         handle: item.handle,
         folderPath: `${state.folderName}/${item.relativePath}`,
@@ -1983,13 +2046,14 @@
     }
   }
 
-  async function saveCurrentDoc(forceSaveAs = false, silent = false) {
+  async function saveCurrentDoc(forceSaveAs = false, silent = false, isAutoSave = false) {
     const doc = state.activeDoc;
     if (!doc) return false;
+    const nowTs = Date.now();
     doc.content = els.editorTextarea.value;
-    doc.updatedAt = Date.now();
+    doc.updatedAt = nowTs;
 
-    // 1. 本地桥接直接原地写回真实路径
+    // 1. 本地桥接直接原地覆盖写回真实路径（普通保存）
     if (state.hasLocalBridge && doc.realPath && !forceSaveAs) {
       try {
         const res = await apiPost("/api/write-file", {
@@ -1998,9 +2062,12 @@
         });
         if (res.ok) {
           doc.isDirty = false;
+          doc.lastSavedAt = nowTs;
+          doc.lastSavedAuto = Boolean(isAutoSave);
           if (!doc.isFromFolder) persistDraftsToLocalStorage();
           updateSaveChip();
-          if (!silent) showToast(`已保存至「${doc.name}」`);
+          updateActiveDocMetaInSidebar();
+          if (!silent) showToast(`已覆盖保存「${doc.name}」`);
           return true;
         }
       } catch {
@@ -2008,23 +2075,26 @@
       }
     }
 
-    // 2. 浏览器 FileSystemFileHandle 原地写回
+    // 2. 浏览器 FileSystemFileHandle 原地覆盖写回
     if (doc.handle && !forceSaveAs) {
       try {
         const writable = await doc.handle.createWritable();
         await writable.write(doc.content);
         await writable.close();
         doc.isDirty = false;
+        doc.lastSavedAt = nowTs;
+        doc.lastSavedAuto = Boolean(isAutoSave);
         if (!doc.isFromFolder) persistDraftsToLocalStorage();
         updateSaveChip();
-        if (!silent) showToast(`已保存至「${doc.name}」`);
+        updateActiveDocMetaInSidebar();
+        if (!silent) showToast(`已覆盖保存「${doc.name}」`);
         return true;
       } catch (err) {
         if (err && err.name === "AbortError") return false;
       }
     }
 
-    // 3. 本地桥接弹出原生 Windows 另存为对话框并永久记住路径
+    // 3. 本地桥接弹出原生 Windows 保存/另存为对话框并永久记住路径
     if (state.hasLocalBridge) {
       try {
         const res = await apiPost("/api/save-as", {
@@ -2036,12 +2106,15 @@
           doc.realPath = res.path;
           doc.name = res.name;
           doc.isDirty = false;
+          doc.lastSavedAt = nowTs;
+          doc.lastSavedAuto = false;
+          if (!doc.createdAt) doc.createdAt = nowTs;
           els.docTitleInput.value = doc.name;
           els.docTitleInput.readOnly = true;
           if (!doc.isFromFolder) persistDraftsToLocalStorage();
           updateSaveChip();
           renderFileList();
-          showToast(`已保存到本地硬盘：「${doc.name}」`);
+          showToast(forceSaveAs ? `已另存为「${doc.name}」` : `已保存到本地：「${doc.name}」`);
           return true;
         }
       } catch {
@@ -2049,7 +2122,7 @@
       }
     }
 
-    // 4. 浏览器原生另存为对话框
+    // 4. 浏览器原生保存/另存为对话框
     if (hasFileSystemAPI && typeof window.showSaveFilePicker === "function") {
       try {
         const newHandle = await window.showSaveFilePicker({
@@ -2067,11 +2140,14 @@
         doc.handle = newHandle;
         doc.name = newHandle.name;
         doc.isDirty = false;
+        doc.lastSavedAt = nowTs;
+        doc.lastSavedAuto = false;
+        if (!doc.createdAt) doc.createdAt = nowTs;
         els.docTitleInput.value = doc.name;
         persistDraftsToLocalStorage();
         updateSaveChip();
         renderFileList();
-        showToast(`已保存到本地硬盘：「${doc.name}」`);
+        showToast(forceSaveAs ? `已另存为「${doc.name}」` : `已保存到本地：「${doc.name}」`);
         return true;
       } catch (err) {
         if (err && err.name === "AbortError") return false;
@@ -2080,6 +2156,8 @@
 
     downloadBlob(doc.content, ensureMdExt(doc.name), "text/markdown;charset=utf-8");
     doc.isDirty = false;
+    doc.lastSavedAt = nowTs;
+    doc.lastSavedAuto = false;
     persistDraftsToLocalStorage();
     updateSaveChip();
     showToast(`已导出保存「${ensureMdExt(doc.name)}」`);
@@ -2131,29 +2209,22 @@
       return;
     }
 
-    // 检查未保存改动：开着自动保存就直接静默同步最新内容，关着自动保存才弹窗提醒
+    // 复制文件本身前的未保存检测：对已存盘文件，开自动保存就静默同步，关自动保存或未存盘有改动才温和提醒
     if (doc.isDirty) {
-      if (state.prefs.autoSave) {
+      if (state.prefs.autoSave && hasDiskLink(doc)) {
         clearTimeout(state.autoSaveTimer);
-        doc.content = els.editorTextarea.value;
-        if (hasDiskLink(doc)) {
-          await saveCurrentDoc(false, true);
-        } else {
-          persistDraftsToLocalStorage();
-          doc.isDirty = false;
-          updateSaveChip();
-        }
-      } else {
+        await saveCurrentDoc(false, true, true);
+      } else if (hasDiskLink(doc)) {
         const choice = await showModal({
           title: "当前文稿有未保存的修改",
-          desc: "自动保存目前处于关闭状态，请先保存后再复制文件，避免发给对方的是旧版本哦～",
+          desc: "自动保存目前处于关闭状态，请先保存后再复制文件，避免发给对方的是旧版本。",
           actions: [
             { label: "取消", value: "cancel", variant: "ghost" },
             { label: "先保存并复制文件", value: "save", variant: "primary" },
           ],
         });
         if (choice !== "save") return;
-        const ok = await saveCurrentDoc(false, true);
+        const ok = await saveCurrentDoc(false, true, false);
         if (!ok) return;
       }
     }
@@ -2397,24 +2468,16 @@
     }
     updateHistoryButtons();
 
-    // 开启自动保存时：草稿 500ms 静默稳妥归档，关联硬盘文件 800ms 静默落盘
+    // 仅对已落盘的硬盘文件执行自动覆盖保存；未存盘的新建文稿在后台静默防丢暂存
     clearTimeout(state.autoSaveTimer);
-    if (state.prefs.autoSave && doc) {
-      if (hasDiskLink(doc)) {
+    if (doc) {
+      if (state.prefs.autoSave && hasDiskLink(doc)) {
         state.autoSaveTimer = setTimeout(() => {
-          saveCurrentDoc(false, true);
+          saveCurrentDoc(false, true, true);
         }, 800);
       } else if (!doc.isFromFolder) {
         persistDraftsToLocalStorage();
-        state.autoSaveTimer = setTimeout(() => {
-          if (state.activeDoc === doc) {
-            doc.isDirty = false;
-            updateSaveChip();
-          }
-        }, 500);
       }
-    } else if (doc && !doc.isFromFolder) {
-      persistDraftsToLocalStorage();
     }
   }
 
@@ -2522,11 +2585,37 @@
       });
     }
 
-    els.autoSaveToggle.addEventListener("click", () => {
+    els.autoSaveToggle.addEventListener("click", async () => {
+      const doc = state.activeDoc;
+      // 若当前文稿尚未保存到硬盘，无法开启自动保存，明确提醒并引导先保存一次到本地
+      if (!hasDiskLink(doc)) {
+        const choice = await showModal({
+          title: "需要先保存到本地",
+          desc: "当前文稿还没有保存为本地文件，请先保存到电脑硬盘后，再开启自动保存。",
+          actions: [
+            { label: "稍后再说", value: "cancel", variant: "ghost" },
+            { label: "立即保存到本地并开启", value: "save", variant: "primary" },
+          ],
+        });
+        if (choice === "save") {
+          const ok = await saveCurrentDoc(false, false, false);
+          if (ok && hasDiskLink(state.activeDoc)) {
+            state.prefs.autoSave = true;
+            savePrefs();
+            updateSaveChip();
+            showToast("已保存到本地并开启自动保存");
+          }
+        }
+        return;
+      }
+
       state.prefs.autoSave = !state.prefs.autoSave;
-      applyPrefs();
       savePrefs();
-      updateSaveChip();
+      if (state.prefs.autoSave && doc && doc.isDirty) {
+        await saveCurrentDoc(false, true, true);
+      } else {
+        updateSaveChip();
+      }
       showToast(state.prefs.autoSave ? "已开启自动保存" : "已关闭自动保存");
     });
 
@@ -3100,13 +3189,11 @@
   // 8. 启动初始化
   // ========================================================================
   async function init() {
-    els.storageBadge.textContent = hasFileSystemAPI ? "直连硬盘" : "离线模式";
     try {
       const res = await fetch("/api/ping");
       const data = await res.json();
       if (data && data.ok) {
         state.hasLocalBridge = true;
-        els.storageBadge.textContent = "本机直连";
       }
     } catch {
       state.hasLocalBridge = false;
@@ -3120,6 +3207,8 @@
     loadInitialDocs();
     setupResizers();
     bindEvents();
+    // 每 30 秒自动刷新顶栏“保存于 x 分钟前”相对时长
+    setInterval(() => updateSaveChip(), 30000);
   }
 
   init();
