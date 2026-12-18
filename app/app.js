@@ -225,11 +225,19 @@
 
     text = escapeHtml(text);
 
-    // 图片 ![alt](src)
+    // 图片 ![alt](src) — 自动解析当前本地文档的相对路径图片
     text = text.replace(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+&quot;([^&]*)&quot;)?\)/g, (_, alt, src, title) => {
       const safeSrc = sanitizeUrl(src);
+      let resolvedSrc = safeSrc;
+      const isRemoteOrData = /^(https?:|data:|blob:|\/api\/)/i.test(safeSrc);
+      if (!isRemoteOrData && state.hasLocalBridge && state.activeDoc && state.activeDoc.realPath) {
+        const rawSrc = safeSrc.replace(/&amp;/g, "&");
+        resolvedSrc =
+          `/api/local-image?base=${encodeURIComponent(state.activeDoc.realPath)}` +
+          `&src=${encodeURIComponent(rawSrc)}`;
+      }
       const titleAttr = title ? ` title="${title}"` : "";
-      return `<img src="${safeSrc}" alt="${alt}"${titleAttr} loading="lazy" />`;
+      return `<img src="${resolvedSrc}" alt="${alt}"${titleAttr} loading="lazy" />`;
     });
 
     // 超链接 [label](url)

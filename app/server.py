@@ -1,6 +1,7 @@
 import ctypes
 import http.server
 import json
+import mimetypes
 import os
 import re
 import socket
@@ -9,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import urllib.parse
 
 PORT = 18420
 HOST = "127.0.0.1"
@@ -269,10 +271,51 @@ class WorkbenchHandler(http.server.SimpleHTTPRequestHandler):
             return {}
 
     def do_GET(self):
-        if self.path == "/api/ping":
+        parsed = urllib.parse.urlsplit(self.path)
+        if parsed.path == "/api/ping":
             self.send_json({"ok": True, "app": "TMD-Workbench"})
             return
+        if parsed.path == "/api/local-image":
+            params = urllib.parse.parse_qs(parsed.query)
+            base_file = (params.get("base") or [""])[0]
+            img_src = (params.get("src") or [""])[0]
+            self.serve_local_image(base_file, img_src)
+            return
         super().do_GET()
+
+    def serve_local_image(self, base_file: str, img_src: str):
+        if not img_src:
+            self.send_error(404)
+            return
+        src_clean = urllib.parse.unquote(img_src).strip().replace("/", os.sep)
+        if os.path.isabs(src_clean):
+            target = os.path.normpath(src_clean)
+        elif base_file:
+            base_dir = os.path.dirname(os.path.normpath(base_file))
+            target = os.path.normpath(os.path.join(base_dir, src_clean))
+        else:
+            self.send_error(404)
+            return
+
+        allowed_exts = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".bmp", ".ico", ".avif"}
+        ext = os.path.splitext(target)[1].lower()
+        if ext not in allowed_exts or not os.path.isfile(target):
+            self.send_error(404)
+            return
+
+        mime, _ = mimetypes.guess_type(target)
+        if not mime:
+            mime = "application/octet-stream"
+        try:
+            with open(target, "rb") as f:
+                data = f.read()
+            self.send_response(200)
+            self.send_header("Content-Type", mime)
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+        except OSError:
+            self.send_error(404)
 
     def do_POST(self):
         data = self.read_json_body()
