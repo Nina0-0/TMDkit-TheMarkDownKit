@@ -1,6 +1,6 @@
 {
-  "name": "MD工作台（TheMarkDown）",
-  "short_name": "MD工作台",
+  "name": "TheMarkDownKit",
+  "short_name": "TMDkit",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#f4f8ff",

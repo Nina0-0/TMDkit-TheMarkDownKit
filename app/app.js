@@ -1,55 +1,202 @@
 /* ==========================================================================
-   MD工作台 (TheMarkDown工作台 / TMD工作台) — 核心引擎与本地原生交互
-   零外部依赖 · 纯本地离线 · 虚拟分组拖拽 · 真实路径与文件复制 · 100% 中文
+   TMDkit (TheMarkDownKit) — 自研增量渲染引擎与本地原生交互
+   零外部依赖 · 纯本地离线 · 增量补丁渲染 · 悬停行对齐定位 · 100% 中文
    ========================================================================== */
 
 (function () {
   "use strict";
 
-  const STORAGE_KEY_DOCS = "qingjian_local_drafts_v1";
-  const STORAGE_KEY_PREFS = "qingjian_prefs_v2";
-  const STORAGE_KEY_SLOTS = "qingjian_save_slots_v1";
-  const STORAGE_KEY_VFOLDERS = "tmd_virtual_folders_v1";
+  const STORAGE_KEY_DOCS = "tmdkit_docs_v1";
+  const STORAGE_KEY_PREFS = "tmdkit_prefs_v1";
+  const STORAGE_KEY_SLOTS = "tmdkit_slots_v1";
+  const STORAGE_KEY_VFOLDERS = "tmdkit_vfolders_v1";
   const MAX_HISTORY_STEPS = 150;
 
-  const WELCOME_MARKDOWN = `# 欢迎来到「MD工作台」
+  const FALLBACK_README_MD = `# TheMarkDownKit (TMDkit)
 
-这里是你电脑里的**纯本地极简写作空间**（正式全称：**TheMarkDown 工作台**，江湖简称 **TMD 工作台**）。没有账号登录、没有弹窗打扰、没有看不懂的英文提示，只有干净透亮的纸面，让思绪自然流淌。
+> 轻盈、纯粹、忠诚于你，把注意力还给信息本身，让思维自由流淌。
 
-> 好的工具应当像空气一样轻盈，让你专注于正在表达的想法本身。
+一个双击即开、零第三方依赖、纯本地运行的中文 Markdown 写作与阅读工具。
 
-## 三十秒上手指南
+- **自由美学**：12 套清透动态色卡、浅色与护眼夜间双主题、书卷衬线字体与字号调节
+- **自由视野**：写作 / 对照 / 阅读三态切换，三栏自由拖拽调宽，对照模式悬停行旁一键高亮对齐
+- **自由思考**：虚拟分组与自由拖拽排序，与电脑硬盘真实路径相互独立
+- **自由回档**：独立百步撤销重做引擎，叠加 3 档可命名版本存档
+- **自由分享**：一键复制本机路径、一键复制文件本身直接粘贴发送、支持导出美观 HTML 与 PDF
 
-- [x] **随时切换视图**：点击顶部中央的「写作 / 对照 / 阅读」胶囊，在专注码字和优雅阅读之间自由切换
-- [x] **虚拟分组与拖拽排序**：点击左侧「+ 分组」整理思绪，文件可以自由拖进拖出、上下排序，**绝不影响硬盘真实路径**
-- [ ] **试试勾选这个待办**：在右侧预览里直接点一下前面的小方框，左边的源码会自动同步更新！
-- [ ] **试试斜杠快捷菜单**：在下面空行里输入一个斜杠 \`/\`，就能一键插入标题、!!经典标红!!、待办或表格
+点击右上角菜单中的「打开 Markdown 语法词典」，可随时查阅全部支持的排版语法与快捷键。
+`;
 
-> [!TIP]
-> 选中任意一段文字，上方会轻轻浮出一个格式小气泡，可以一键**加粗**、*斜体*、!!经典标红!!、==荧光高亮==或添加链接，完全不用死记语法！
+  const SYNTAX_DICTIONARY_MD = `# Markdown 语法速查词典
 
-## 排版质感展示
-
-### 优雅的表格
-
-| 快捷键 | 功能说明 | 适用场景 |
-| :--- | :--- | :--- |
-| \`Ctrl + S\` | 保存到本地文件 | 随时落盘，开启自动保存更省心 |
-| \`Ctrl + Z / Y\` | 独立百步撤销 / 重做 | 写作、标红、读档都能稳稳撤回 |
-| \`Ctrl + Shift + R\` | 经典标红强调 | 一键圈出核心重点 |
-| \`右上角 ⋮ 菜单\` | 一键复制路径 / 复制文件本身 | 发给本机 Agent 或直接粘贴发微信 |
-
-### 干净的代码卡片
-
-\`\`\`markdown
-# 我的灵感笔记
-- 把脑海里一闪而过的念头记下来
-- 慢慢整理成清晰的作品
-\`\`\`
+左侧为原始语法，右侧为实时排版效果。对照模式下把鼠标移到任意一行外侧空白处，点击出现的定位按钮即可双边淡色高亮并水平对齐。
 
 ---
 
-点一下右上角的**调色盘图标**，可以切换 **12 套清透动态色卡**（每套都配浅色 + 夜间模式），还有顶部**游戏式 3 档版本存档**与三栏自由拖拽调宽。祝你写作愉快！
+## 一、标题与大纲层级
+
+在行首使用 1 到 6 个 \`#\` 加一个空格，即可生成六级标题，并自动汇总到右上角「文档大纲」中。
+
+# 一级标题（文档主标题）
+## 二级标题（核心章节）
+### 三级标题（小节要点）
+#### 四级标题（细分说明）
+##### 五级标题
+###### 六级标题
+
+---
+
+## 二、文字强调与行内样式
+
+把符号包在文字两侧，或者直接选中文字，在上方浮出的快捷气泡里一键套用。
+
+- **粗体强调**：输入 \`**粗体文字**\` 或 \`__粗体文字__\`，快捷键 \`Ctrl + B\`
+- *斜体文字*：输入 \`*斜体文字*\`，快捷键 \`Ctrl + I\`
+- ***粗斜体***：输入 \`***粗斜体***\`
+- ~~删除线~~：输入 \`~~不需要的内容~~\`
+- !!经典标红!!：输入 \`!!核心重点!!\`（TMDkit 特色语法，快捷键 \`Ctrl + Shift + R\`）
+- ==荧光高亮==：输入 \`==需要划重点的句子==\`
+- 行内代码：用反引号包裹，例如 \`const app = "TMDkit"\`
+- 上标与下标：化学式 H~2~O、CO~2~，数学公式 E = mc^2^、2^10^ = 1024（分别使用 \`~下标~\` 与 \`^上标^\`）
+
+---
+
+## 三、列表与可勾选待办
+
+### 1. 无序列表与多级嵌套
+
+使用 \`-\`、\`*\` 或 \`+\` 加空格开头，按 \`Tab\` 或输入两个空格即可缩进为子层级，回车会自动续行。
+
+- 灵感收集
+  - 随手记下脑海里的片段
+  - 整理成结构清晰的大纲
+    - 支持继续缩进第三层级
+- 定稿打磨
+  - 切换书卷衬线字体通读一遍
+
+### 2. 有序编号列表
+
+输入 \`1. \` 开头，回车会自动顺延编号 \`2. \`、\`3. \`。
+
+1. 明确这一篇文稿想说清楚的核心观点
+2. 拆解成三个左右的支撑论据
+   1. 用具体例子替代空泛形容
+   2. 重要结论可以用 !!标红!! 或 ==高亮== 标出
+3. 存一个版本档位，放心大胆删改精简
+
+### 3. 可交互待办清单
+
+使用 \`- [ ] \` 表示未完成，\`- [x] \` 表示已完成。在右侧预览区直接点击方框，左侧源码会自动同步勾选状态。
+
+- [x] 学会使用 \`-\` 与数字编写嵌套列表
+- [x] 试试把鼠标停在这一行右侧空白处，点一下定位按钮
+- [ ] 在右侧预览里直接点一下这个小方框试试看
+
+---
+
+## 四、引用块与提示卡片
+
+### 1. 普通引用
+
+在行首加上 \`> \` 即可生成引用块，适合摘录金句或补充背景。
+
+> 好的工具应当像空气一样轻盈，让你专注于正在表达的想法本身。
+> 连续多行都以 \`>\` 开头时，会自动合并在同一张引用卡片里。
+
+### 2. 五种语义提示卡片
+
+在引用第一行写上对应标签，即可渲染出带色条的提示卡片。
+
+> [!NOTE]
+> **备忘说明**（\`> [!NOTE]\`）：适合补充说明、术语解释或背景信息。
+
+> [!TIP]
+> **灵感小贴士**（\`> [!TIP]\`）：适合分享顺手技巧、推荐做法或隐藏用法。
+
+> [!IMPORTANT]
+> **重要提示**（\`> [!IMPORTANT]\`）：适合提醒读者不要忽略的关键前提。
+
+> [!WARNING]
+> **需要注意**（\`> [!WARNING]\`）：适合标注容易踩坑的细节或边界条件。
+
+> [!CAUTION]
+> **特别留意**（\`> [!CAUTION]\`）：适合提醒高风险操作或不可逆改动。
+
+---
+
+## 五、超链接与图片
+
+### 1. 超链接
+
+超链接就是「点这段文字，就能跳去指定网址」。格式为 \`[显示文字](目标网址)\`，还可以顺手加一段鼠标悬停说明。
+
+- 普通链接：[访问 Markdown 规范介绍](https://commonmark.org)
+- 带悬停提示：[把鼠标停在我上面看看](https://github.com "点击将在浏览器新标签页打开")
+
+### 2. 图片（支持网络图片与本地相对路径）
+
+图片语法只是在超链接前面多加一个英文叹号 \`!\`，格式为 \`![图片说明](图片地址)\`。
+
+- 网络图片：\`![风景图](https://example.com/photo.png)\`
+- 本地图片：\`![界面预览](assets/preview.png)\`（只要当前文稿已保存到电脑硬盘，TMDkit 会自动读取同目录或子目录下的本地图片）
+
+---
+
+## 六、表格与列对齐
+
+第一行写表头，第二行用连字符与冒号控制对齐方向：\` :--- \` 左对齐、\` :---: \` 居中、\` ---: \` 右对齐。表格单元格内同样支持粗体、标红与行内代码。
+
+| 语法元素 | 写法示例 | 对齐示范（右对齐） |
+| :--- | :---: | ---: |
+| 粗体强调 | \`**重点**\` | 100% |
+| 经典标红 | \`!!重点!!\` | !!醒目!! |
+| 荧光高亮 | \`==高亮==\` | ==常用== |
+| 行内代码 | \`\\\`code\\\`\` | \`v1.0\` |
+
+---
+
+## 七、代码块与分割线
+
+### 1. 围栏代码块
+
+用连续三个反引号 \`\`\` 包裹代码，第一行后面写上语言名称（如 \`javascript\`、\`python\`、\`bash\`、\`json\`），渲染后右上角会自动附带「复制」按钮。
+
+\`\`\`javascript
+// 一段整洁的示例代码
+function greet(name) {
+  return \`你好，\${name}，祝写作顺畅！\`;
+}
+console.log(greet("TMDkit"));
+\`\`\`
+
+### 2. 水平分割线
+
+在独立空行中输入三个及以上连字符 \`---\`、星号 \`***\` 或下划线 \`___\`，即可画出一条柔和的分割线。
+
+---
+
+## 八、转义字符与换行技巧
+
+- **显示原始符号**：如果在文字前面加上反斜杠 \`\\\`，符号就会原样显示而不会被解析，例如 \\*这段不会变斜体\\*、\\!\\!这段不会变红\\!\\!。
+- **段内换行与分段**：
+  直接按一次回车会留在同一段落内紧接换行；
+  中间空出一整行再写，则会开启全新的独立段落。
+
+---
+
+## 九、TMDkit 快捷操作速查
+
+| 操作或快捷键 | 效果说明 |
+| :--- | :--- |
+| 空行输入 \`/\` | 呼出中文排版菜单，上下键选择、回车插入 |
+| 鼠标选中任意文字 | 自动浮出格式小气泡，一键加粗、标红、高亮、加链接 |
+| 悬停行外侧空白处 | 浮现定位按钮，点击后右侧预览迅速水平对齐并双边淡色高亮半秒 |
+| \`Ctrl + S\` / \`Ctrl + Shift + S\` | 原地覆盖保存 / 另存为独立 \`.md\` 文件 |
+| \`Ctrl + Z\` / \`Ctrl + Y\` | 独立百步撤销 / 重做（写字、标红、读档都能稳稳撤回） |
+| \`Ctrl + B\` / \`Ctrl + I\` / \`Ctrl + Shift + R\` | 选中文字一键粗体 / 斜体 / 经典标红 |
+| \`Ctrl + N\` / \`Ctrl + O\` | 新建文稿 / 打开本地文件 |
+| \`Alt + 1\` / \`Alt + 2\` / \`Alt + 3\` | 快速切换写作 / 对照 / 阅读三种视图 |
+| \`Tab\` / \`Esc\` | 插入两格缩进 / 退出沉浸专注模式或关闭弹窗 |
 `;
 
   const SLASH_COMMANDS = [
@@ -57,11 +204,13 @@
     { label: "中标题", hint: "## 标题", insert: "## ", cursorOffset: 0 },
     { label: "小标题", hint: "### 标题", insert: "### ", cursorOffset: 0 },
     { label: "经典标红", hint: "!!重点!!", insert: "!!重点文字!!", cursorOffset: -2 },
+    { label: "荧光高亮", hint: "==高亮==", insert: "==高亮内容==", cursorOffset: -2 },
     { label: "待办清单", hint: "- [ ] 任务", insert: "- [ ] ", cursorOffset: 0 },
     { label: "无序列表", hint: "- 项目", insert: "- ", cursorOffset: 0 },
     { label: "编号列表", hint: "1. 项目", insert: "1. ", cursorOffset: 0 },
     { label: "引用语录", hint: "> 引用", insert: "> ", cursorOffset: 0 },
     { label: "灵感提示卡", hint: "> [!TIP]", insert: "> [!TIP]\n> ", cursorOffset: 0 },
+    { label: "重要提示卡", hint: "> [!IMPORTANT]", insert: "> [!IMPORTANT]\n> ", cursorOffset: 0 },
     { label: "代码块", hint: "```", insert: "```\n\n```", cursorOffset: -4 },
     {
       label: "三列表格",
@@ -116,6 +265,8 @@
     resizerSplit: document.getElementById("resizerSplit"),
     resizerToc: document.getElementById("resizerToc"),
     editorTextarea: document.getElementById("editorTextarea"),
+    editorLineFlash: document.getElementById("editorLineFlash"),
+    syncLocateBtn: document.getElementById("syncLocateBtn"),
     previewContent: document.getElementById("previewContent"),
     tocPanel: document.getElementById("tocPanel"),
     tocList: document.getElementById("tocList"),
@@ -187,16 +338,50 @@
     slashOpen: false,
     slashIndex: 0,
     slashTriggerPos: -1,
-    isSyncingScroll: false,
     autoSaveTimer: null,
     snackbarTimer: null,
+
+    // 自研增量渲染与悬停定位引擎状态
+    renderRafId: 0,
+    statsTimer: null,
+    persistTimer: null,
+    lastTocSignature: "",
+    lineLayoutDirty: true,
+    lineLayoutCache: null,
+    hoverLocateLine: -1,
+    hoverLocateSide: "right",
+    hoverMoveRafId: 0,
+    previewScrollAnimId: 0,
+    locateFlashTimer: null,
   };
 
   const hasFileSystemAPI =
     typeof window.showOpenFilePicker === "function" && window.isSecureContext;
 
+  // 一次性平滑迁移旧存储键，确保既有笔记、分组、存档与偏好零丢失
+  function migrateLegacyStorage() {
+    const pairs = [
+      ["qingjian_local_drafts_v1", STORAGE_KEY_DOCS],
+      ["qingjian_prefs_v2", STORAGE_KEY_PREFS],
+      ["qingjian_save_slots_v1", STORAGE_KEY_SLOTS],
+      ["tmd_virtual_folders_v1", STORAGE_KEY_VFOLDERS],
+    ];
+    for (const [oldKey, newKey] of pairs) {
+      try {
+        if (localStorage.getItem(newKey) === null) {
+          const oldVal = localStorage.getItem(oldKey);
+          if (oldVal !== null) {
+            localStorage.setItem(newKey, oldVal);
+          }
+        }
+      } catch {
+        // 忽略存储异常
+      }
+    }
+  }
+
   // ========================================================================
-  // 1. 内置离线 Markdown 解析引擎
+  // 1. 自研离线 Markdown 块级解析与行映射引擎
   // ========================================================================
   function escapeHtml(str) {
     return str
@@ -215,12 +400,29 @@
     return trimmed;
   }
 
+  function hashString(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0).toString(36);
+  }
+
   function renderInline(raw) {
     const codeTokens = [];
     let text = raw.replace(/`([^`\n]+)`/g, (_, code) => {
       const idx = codeTokens.length;
       codeTokens.push(`<code>${escapeHtml(code)}</code>`);
       return `\u0000CODE${idx}\u0000`;
+    });
+
+    // 保护反斜杠转义符号（如 \* \! \# 等）
+    const escTokens = [];
+    text = text.replace(/\\([\\`*_{}[\]()#+\-.!~^=])/g, (_, ch) => {
+      const idx = escTokens.length;
+      escTokens.push(escapeHtml(ch));
+      return `\u0000ESC${idx}\u0000`;
     });
 
     text = escapeHtml(text);
@@ -247,7 +449,7 @@
       return `<a href="${safeHref}" target="_blank" rel="noopener noreferrer"${titleAttr}>${label}</a>`;
     });
 
-    // 粗斜体 / 粗体 / 斜体 / 删除线 / 经典标红 / 高亮
+    // 粗斜体 / 粗体 / 斜体 / 删除线 / 经典标红 / 荧光高亮 / 上标 / 下标
     text = text.replace(/\*\*\*([^\s*](?:.*?[^\s*])?)\*\*\*/g, "<strong><em>$1</em></strong>");
     text = text.replace(/\*\*([^\s*](?:.*?[^\s*])?)\*\*/g, "<strong>$1</strong>");
     text = text.replace(/__([^\s_](?:.*?[^\s_])?)__/g, "<strong>$1</strong>");
@@ -258,8 +460,11 @@
       /&lt;(?:span\s+style=&quot;[^&]*color\s*:\s*(?:red|#[0-9a-fA-F]{3,6})[^&]*&quot;|font\s+color=&quot;[^&]*&quot;)&gt;(.*?)&lt;\/(?:span|font)&gt;/gi,
       '<span class="md-red">$1</span>'
     );
-    text = text.replace(/==([^=]+)==/g, "<mark>$1</mark>");
+    text = text.replace(/==([^=\n]+)==/g, "<mark>$1</mark>");
+    text = text.replace(/\^([^\s^](?:[^^\n]*?[^\s^])?)\^/g, "<sup>$1</sup>");
+    text = text.replace(/(?<!~)~([^\s~](?:[^~\n]*?[^\s~])?)~(?!~)/g, "<sub>$1</sub>");
 
+    text = text.replace(/\u0000ESC(\d+)\u0000/g, (_, idx) => escTokens[Number(idx)] || "");
     text = text.replace(/\u0000CODE(\d+)\u0000/g, (_, idx) => codeTokens[Number(idx)] || "");
     return text;
   }
@@ -275,11 +480,120 @@
     return trimmed.split("|").map((cell) => cell.trim());
   }
 
-  function parseMarkdown(source) {
+  function getLineIndent(line) {
+    const m = line.match(/^([ \t]*)/);
+    if (!m) return 0;
+    return m[1].replace(/\t/g, "  ").length;
+  }
+
+  function matchListMarker(line) {
+    const taskMatch = line.match(/^([ \t]*)[-*+]\s+\[([ xX])\]\s*(.*)$/);
+    if (taskMatch) {
+      return {
+        type: "task",
+        indent: taskMatch[1].replace(/\t/g, "  ").length,
+        checked: taskMatch[2].toLowerCase() === "x",
+        text: taskMatch[3],
+      };
+    }
+    const ulMatch = line.match(/^([ \t]*)[-*+]\s+(.*)$/);
+    if (ulMatch) {
+      return {
+        type: "ul",
+        indent: ulMatch[1].replace(/\t/g, "  ").length,
+        text: ulMatch[2],
+      };
+    }
+    const olMatch = line.match(/^([ \t]*)\d+\.\s+(.*)$/);
+    if (olMatch) {
+      return {
+        type: "ol",
+        indent: olMatch[1].replace(/\t/g, "  ").length,
+        text: olMatch[2],
+      };
+    }
+    return null;
+  }
+
+  function renderNestedListHtml(items, blockAttrs) {
+    let html = "";
+    const stack = []; // { tag, isTask, indent, hasOpenLi }
+
+    function closeListLevel() {
+      const top = stack.pop();
+      if (!top) return;
+      if (top.hasOpenLi) html += "</li>";
+      html += `</${top.tag}>`;
+    }
+
+    for (let idx = 0; idx < items.length; idx++) {
+      const item = items[idx];
+      const tag = item.type === "ol" ? "ol" : "ul";
+      const isTask = item.type === "task";
+
+      while (stack.length > 0 && item.indent < stack[stack.length - 1].indent) {
+        closeListLevel();
+      }
+
+      if (
+        stack.length === 0 ||
+        item.indent > stack[stack.length - 1].indent ||
+        stack[stack.length - 1].tag !== tag
+      ) {
+        if (stack.length > 0 && item.indent === stack[stack.length - 1].indent && stack[stack.length - 1].tag !== tag) {
+          closeListLevel();
+        }
+        const isRoot = stack.length === 0;
+        const attrs = isRoot ? ` ${blockAttrs}` : "";
+        const cls = isTask ? ' class="task-list"' : "";
+        html += `<${tag}${cls}${attrs}>`;
+        stack.push({ tag, isTask, indent: item.indent, hasOpenLi: false });
+      } else if (stack[stack.length - 1].hasOpenLi) {
+        html += "</li>";
+        stack[stack.length - 1].hasOpenLi = false;
+      }
+
+      const contHtml = item.continuations.length
+        ? item.continuations
+            .map((c) => `<br /><span class="md-src-line" data-line="${c.line}">${renderInline(c.text)}</span>`)
+            .join("")
+        : "";
+
+      if (isTask) {
+        html +=
+          `<li class="task-item${item.checked ? " done" : ""}" data-line="${item.line}">` +
+            `<input type="checkbox" class="task-checkbox" data-line="${item.line}" ${item.checked ? "checked" : ""} />` +
+            `<span class="task-text">${renderInline(item.text)}${contHtml}</span>`;
+      } else {
+        html += `<li data-line="${item.line}">${renderInline(item.text)}${contHtml}`;
+      }
+      stack[stack.length - 1].hasOpenLi = true;
+    }
+
+    while (stack.length > 0) {
+      closeListLevel();
+    }
+    return html;
+  }
+
+  function parseMarkdownBlocks(source) {
     const lines = source.replace(/\r\n?/g, "\n").split("\n");
-    const htmlParts = [];
+    const blocks = [];
     const toc = [];
+    const docKey = state.activeDoc && state.activeDoc.realPath ? state.activeDoc.realPath : "";
     let i = 0;
+
+    function pushBlock(startLine, endLine, rawSlice, buildHtml, headingId = "") {
+      const contentHash = hashString(`${docKey}\u0001${rawSlice}`);
+      const blockAttrs = `data-start-line="${startLine}" data-end-line="${endLine}" data-block-hash="${contentHash}"`;
+      blocks.push({
+        startLine,
+        endLine,
+        contentHash,
+        headingId,
+        html: buildHtml(blockAttrs),
+      });
+    }
 
     while (i < lines.length) {
       const line = lines[i];
@@ -289,7 +603,9 @@
         continue;
       }
 
-      // 1. 代码块
+      const startLine = i;
+
+      // 1. 围栏代码块
       const fenceMatch = line.match(/^\s*(`{3,}|~{3,})\s*([^\s`~]*)\s*$/);
       if (fenceMatch) {
         const fenceChar = fenceMatch[1][0];
@@ -306,10 +622,12 @@
           codeLines.push(lines[i]);
           i++;
         }
+        const endLine = i - 1;
         const rawCode = codeLines.join("\n");
         const encoded = encodeURIComponent(rawCode);
-        htmlParts.push(
-          `<div class="code-block-wrap">` +
+        const rawSlice = lines.slice(startLine, i).join("\n");
+        pushBlock(startLine, endLine, rawSlice, (attrs) =>
+          `<div class="code-block-wrap" ${attrs}>` +
             `<div class="code-block-header"><span>${escapeHtml(lang)}</span>` +
             `<button class="code-copy-btn" data-copy="${encoded}">复制</button></div>` +
             `<pre><code>${escapeHtml(rawCode)}</code></pre>` +
@@ -323,23 +641,30 @@
       if (headingMatch) {
         const level = headingMatch[1].length;
         const rawText = headingMatch[2];
-        const plainText = rawText.replace(/[*_`~=\[\]()]/g, "").trim();
+        const plainText = rawText.replace(/[*_`~=\[\]()!]/g, "").trim();
         const id = `heading-${toc.length}`;
-        toc.push({ id, level, text: plainText, line: i });
-        htmlParts.push(`<h${level} id="${id}">${renderInline(rawText)}</h${level}>`);
+        toc.push({ id, level, text: plainText, line: startLine });
+        pushBlock(
+          startLine,
+          startLine,
+          line,
+          (attrs) => `<h${level} id="${id}" data-line="${startLine}" ${attrs}>${renderInline(rawText)}</h${level}>`,
+          id
+        );
         i++;
         continue;
       }
 
       // 3. 分割线
       if (/^\s*(?:[-*_]\s*){3,}$/.test(line)) {
-        htmlParts.push("<hr />");
+        pushBlock(startLine, startLine, line, (attrs) => `<hr data-line="${startLine}" ${attrs} />`);
         i++;
         continue;
       }
 
       // 4. 表格
       if (line.includes("|") && i + 1 < lines.length && isTableSeparator(lines[i + 1])) {
+        const headerLineIdx = i;
         const headers = splitTableRow(line);
         const aligns = splitTableRow(lines[i + 1]).map((cell) => {
           if (cell.startsWith(":") && cell.endsWith(":")) return "center";
@@ -349,37 +674,45 @@
         i += 2;
         const rows = [];
         while (i < lines.length && lines[i].includes("|") && !/^\s*$/.test(lines[i])) {
-          rows.push(splitTableRow(lines[i]));
+          rows.push({ line: i, cells: splitTableRow(lines[i]) });
           i++;
         }
-        let tableHtml = `<div class="table-wrap"><table><thead><tr>`;
-        headers.forEach((h, idx) => {
-          const al = aligns[idx] || "left";
-          tableHtml += `<th style="text-align:${al}">${renderInline(h)}</th>`;
-        });
-        tableHtml += `</tr></thead><tbody>`;
-        rows.forEach((r) => {
-          tableHtml += `<tr>`;
-          headers.forEach((_, idx) => {
+        const endLine = i - 1;
+        const rawSlice = lines.slice(startLine, i).join("\n");
+        pushBlock(startLine, endLine, rawSlice, (attrs) => {
+          let tableHtml = `<div class="table-wrap" ${attrs}><table><thead><tr data-line="${headerLineIdx}">`;
+          headers.forEach((h, idx) => {
             const al = aligns[idx] || "left";
-            tableHtml += `<td style="text-align:${al}">${renderInline(r[idx] || "")}</td>`;
+            tableHtml += `<th style="text-align:${al}">${renderInline(h)}</th>`;
           });
-          tableHtml += `</tr>`;
+          tableHtml += `</tr></thead><tbody>`;
+          rows.forEach((r) => {
+            tableHtml += `<tr data-line="${r.line}">`;
+            headers.forEach((_, idx) => {
+              const al = aligns[idx] || "left";
+              tableHtml += `<td style="text-align:${al}">${renderInline(r.cells[idx] || "")}</td>`;
+            });
+            tableHtml += `</tr>`;
+          });
+          tableHtml += `</tbody></table></div>`;
+          return tableHtml;
         });
-        tableHtml += `</tbody></table></div>`;
-        htmlParts.push(tableHtml);
         continue;
       }
 
-      // 5. 引用块与中文提示卡
+      // 5. 引用块与五种中文提示卡片
       if (/^\s*>\s?/.test(line)) {
-        const quoteLines = [];
+        const quoteItems = [];
         while (i < lines.length && /^\s*>\s?/.test(lines[i])) {
-          quoteLines.push(lines[i].replace(/^\s*>\s?/, ""));
+          quoteItems.push({ line: i, text: lines[i].replace(/^\s*>\s?/, "") });
           i++;
         }
-        const calloutMatch = quoteLines[0] && quoteLines[0].match(/^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*$/i);
+        const endLine = i - 1;
+        const rawSlice = lines.slice(startLine, i).join("\n");
+        const calloutMatch =
+          quoteItems[0] && quoteItems[0].text.match(/^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*$/i);
         if (calloutMatch) {
+          const typeKey = calloutMatch[1].toUpperCase();
           const typeMap = {
             NOTE: "备忘说明",
             TIP: "灵感小贴士",
@@ -387,76 +720,180 @@
             WARNING: "需要注意",
             CAUTION: "特别留意",
           };
-          const label = typeMap[calloutMatch[1].toUpperCase()] || "提示";
-          const innerBody = quoteLines
+          const label = typeMap[typeKey] || "提示";
+          const innerBody = quoteItems
             .slice(1)
-            .map((l) => (l.trim() ? `<p>${renderInline(l)}</p>` : ""))
+            .map((q) => (q.text.trim() ? `<p data-line="${q.line}">${renderInline(q.text)}</p>` : ""))
             .join("");
-          htmlParts.push(
-            `<div class="callout"><div class="callout-title">${label}</div>${innerBody}</div>`
+          pushBlock(
+            startLine,
+            endLine,
+            rawSlice,
+            (attrs) =>
+              `<div class="callout callout-${typeKey.toLowerCase()}" ${attrs}>` +
+                `<div class="callout-title" data-line="${quoteItems[0].line}">${label}</div>${innerBody}` +
+              `</div>`
           );
         } else {
-          const innerBody = quoteLines
-            .map((l) => (l.trim() ? `<p>${renderInline(l)}</p>` : ""))
+          const innerBody = quoteItems
+            .map((q) => (q.text.trim() ? `<p data-line="${q.line}">${renderInline(q.text)}</p>` : ""))
             .join("");
-          htmlParts.push(`<blockquote>${innerBody}</blockquote>`);
+          pushBlock(startLine, endLine, rawSlice, (attrs) => `<blockquote ${attrs}>${innerBody}</blockquote>`);
         }
         continue;
       }
 
-      // 6. 无序 / 待办列表
-      if (/^\s*[-*+]\s+/.test(line)) {
-        const isTask = /^\s*[-*+]\s+\[[ xX]\]\s*/.test(line);
+      // 6. 无序 / 有序 / 待办列表（完整支持多级嵌套与续行缩进）
+      const firstList = matchListMarker(line);
+      if (firstList) {
         const listItems = [];
-        while (i < lines.length && /^\s*[-*+]\s+/.test(lines[i])) {
-          const taskMatch = lines[i].match(/^\s*[-*+]\s+\[([ xX])\]\s*(.*)$/);
-          if (taskMatch) {
-            const checked = taskMatch[1].toLowerCase() === "x";
-            listItems.push(
-              `<li class="task-item${checked ? " done" : ""}">` +
-                `<input type="checkbox" class="task-checkbox" data-line="${i}" ${checked ? "checked" : ""} />` +
-                `<span class="task-text">${renderInline(taskMatch[2])}</span>` +
-              `</li>`
-            );
-          } else {
-            const itemText = lines[i].replace(/^\s*[-*+]\s+/, "");
-            listItems.push(`<li>${renderInline(itemText)}</li>`);
+        while (i < lines.length) {
+          const cur = lines[i];
+          if (/^\s*$/.test(cur)) break;
+          const m = matchListMarker(cur);
+          if (m) {
+            listItems.push({ ...m, line: i, continuations: [] });
+            i++;
+            continue;
           }
-          i++;
+          // 列表项下方的缩进续行（例如「- **自由美学**\n  自由选择日夜模式...」）
+          if (listItems.length > 0 && getLineIndent(cur) >= 2 && !/^\s*(#{1,6}\s+|>\s?|(`{3,}|~{3,})|(?:[-*_]\s*){3,}$)/.test(cur)) {
+            listItems[listItems.length - 1].continuations.push({ line: i, text: cur.trim() });
+            i++;
+            continue;
+          }
+          break;
         }
-        htmlParts.push(`<ul${isTask ? ' class="task-list"' : ""}>${listItems.join("")}</ul>`);
+        const endLine = i - 1;
+        const rawSlice = lines.slice(startLine, i).join("\n");
+        pushBlock(startLine, endLine, rawSlice, (attrs) => renderNestedListHtml(listItems, attrs));
         continue;
       }
 
-      // 7. 有序列表
-      if (/^\s*\d+\.\s+/.test(line)) {
-        const listItems = [];
-        while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
-          const itemText = lines[i].replace(/^\s*\d+\.\s+/, "");
-          listItems.push(`<li>${renderInline(itemText)}</li>`);
-          i++;
-        }
-        htmlParts.push(`<ol>${listItems.join("")}</ol>`);
-        continue;
-      }
-
-      // 8. 普通段落
-      const paraLines = [];
+      // 7. 普通段落（多行段落保留逐行 data-line 映射，定位精准到具体哪一行）
+      const paraItems = [];
       while (
         i < lines.length &&
         !/^\s*$/.test(lines[i]) &&
         !/^\s*(#{1,6}\s+|[-*+]\s+|\d+\.\s+|>\s?|(`{3,}|~{3,})|(?:[-*_]\s*){3,}$)/.test(lines[i]) &&
         !(lines[i].includes("|") && i + 1 < lines.length && isTableSeparator(lines[i + 1]))
       ) {
-        paraLines.push(renderInline(lines[i]));
+        paraItems.push({ line: i, text: lines[i] });
         i++;
       }
-      if (paraLines.length > 0) {
-        htmlParts.push(`<p>${paraLines.join("<br />")}</p>`);
+      if (paraItems.length > 0) {
+        const endLine = i - 1;
+        const rawSlice = lines.slice(startLine, i).join("\n");
+        pushBlock(startLine, endLine, rawSlice, (attrs) => {
+          if (paraItems.length === 1) {
+            return `<p data-line="${paraItems[0].line}" ${attrs}>${renderInline(paraItems[0].text)}</p>`;
+          }
+          const inner = paraItems
+            .map((p) => `<span class="md-src-line" data-line="${p.line}">${renderInline(p.text)}</span>`)
+            .join("<br />");
+          return `<p ${attrs}>${inner}</p>`;
+        });
       }
     }
 
-    return { html: htmlParts.join("\n"), toc };
+    return { blocks, toc };
+  }
+
+  // 块级增量 DOM 补丁器：仅替换发生变化的块，未改动的图片/表格/段落零重建、零闪烁
+  const blockTemplate = document.createElement("template");
+
+  function createBlockElement(html) {
+    blockTemplate.innerHTML = html;
+    return blockTemplate.content.firstElementChild;
+  }
+
+  function shiftBlockLineOffsets(el, delta) {
+    if (!delta) return;
+    if (el.dataset.startLine !== undefined) {
+      el.dataset.startLine = String(Number(el.dataset.startLine) + delta);
+    }
+    if (el.dataset.endLine !== undefined) {
+      el.dataset.endLine = String(Number(el.dataset.endLine) + delta);
+    }
+    if (el.dataset.line !== undefined) {
+      el.dataset.line = String(Number(el.dataset.line) + delta);
+    }
+    const children = el.querySelectorAll("[data-line]");
+    for (let k = 0; k < children.length; k++) {
+      children[k].dataset.line = String(Number(children[k].dataset.line) + delta);
+    }
+  }
+
+  function patchPreviewDom(blocks) {
+    const container = els.previewContent;
+    if (blocks.length === 0) {
+      if (container.dataset.empty !== "1") {
+        container.dataset.empty = "1";
+        container.innerHTML = `<p style="color:var(--md-on-surface-muted);opacity:0.7;">这里还是一片空白，开始写下你的第一行灵感吧……</p>`;
+      }
+      return;
+    }
+
+    if (container.dataset.empty === "1") {
+      delete container.dataset.empty;
+      container.innerHTML = "";
+    }
+
+    const oldNodes = Array.from(container.children);
+    let head = 0;
+    let oldTail = oldNodes.length - 1;
+    let newTail = blocks.length - 1;
+
+    // 1. 复用前缀未变块
+    while (head <= oldTail && head <= newTail) {
+      const node = oldNodes[head];
+      const blk = blocks[head];
+      if (node.dataset.blockHash === blk.contentHash) {
+        const delta = blk.startLine - Number(node.dataset.startLine || 0);
+        if (delta) shiftBlockLineOffsets(node, delta);
+        if (blk.headingId && node.id !== blk.headingId) node.id = blk.headingId;
+        head++;
+      } else {
+        break;
+      }
+    }
+
+    // 2. 复用后缀未变块（插入或删除段落时，后面的图片和长段落完全不动）
+    while (oldTail >= head && newTail >= head) {
+      const node = oldNodes[oldTail];
+      const blk = blocks[newTail];
+      if (node.dataset.blockHash === blk.contentHash) {
+        const delta = blk.startLine - Number(node.dataset.startLine || 0);
+        if (delta) shiftBlockLineOffsets(node, delta);
+        if (blk.headingId && node.id !== blk.headingId) node.id = blk.headingId;
+        oldTail--;
+        newTail--;
+      } else {
+        break;
+      }
+    }
+
+    // 3. 仅就地修补中间差异片段
+    const anchor = oldNodes[oldTail + 1] || null;
+    const oldSliceLen = oldTail - head + 1;
+    const newSliceLen = newTail - head + 1;
+    const commonLen = Math.min(oldSliceLen, newSliceLen);
+
+    for (let k = 0; k < commonLen; k++) {
+      const nextEl = createBlockElement(blocks[head + k].html);
+      if (nextEl) oldNodes[head + k].replaceWith(nextEl);
+    }
+    for (let k = commonLen; k < oldSliceLen; k++) {
+      oldNodes[head + k].remove();
+    }
+    if (newSliceLen > commonLen) {
+      const frag = document.createDocumentFragment();
+      for (let k = commonLen; k < newSliceLen; k++) {
+        const nextEl = createBlockElement(blocks[head + k].html);
+        if (nextEl) frag.appendChild(nextEl);
+      }
+      container.insertBefore(frag, anchor);
+    }
   }
 
   // ========================================================================
@@ -517,6 +954,7 @@
     els.btnToggleToc.classList.toggle("active", state.prefs.tocOpen);
     applyLayoutSizes();
     syncWindowTitleBarColor();
+    markLineLayoutDirty();
   }
 
   // 动态同步 Edge/Chrome 独立应用窗口顶部系统标题栏颜色与思绪气泡图标颜色
@@ -551,6 +989,7 @@
       els.editorPane.style.flex = "1 1 100%";
       els.previewPane.style.flex = "1 1 100%";
     }
+    markLineLayoutDirty();
   }
 
   function setViewMode(mode, shouldSave = true) {
@@ -562,8 +1001,8 @@
       btn.setAttribute("aria-selected", String(active));
     });
     applyLayoutSizes();
-    if (mode !== "read") {
-      autoResizeTextarea();
+    if (mode !== "split") {
+      hideSyncLocateBtn();
     }
     if (shouldSave) savePrefs();
   }
@@ -952,12 +1391,11 @@
           const pct = ((ev.clientX - rect.left) / Math.max(1, rect.width)) * 100;
           state.prefs.splitRatio = Math.round(Math.min(76, Math.max(24, pct)) * 10) / 10;
           applyLayoutSizes();
-        }, () => autoResizeTextarea());
+        }, () => markLineLayoutDirty());
       });
       els.resizerSplit.addEventListener("dblclick", () => {
         state.prefs.splitRatio = 50;
         applyLayoutSizes();
-        autoResizeTextarea();
         savePrefs();
         showToast("编辑区与预览区已恢复均分");
       });
@@ -984,41 +1422,386 @@
   }
 
   // ========================================================================
-  // 3. 实时渲染、统计与大纲更新
+  // 3. 帧合并增量渲染、轻量化统计、行布局索引与悬停对齐引擎
   // ========================================================================
-  function autoResizeTextarea() {
-    const ta = els.editorTextarea;
-    ta.style.height = "auto";
-    ta.style.height = `${Math.max(ta.scrollHeight + 40, window.innerHeight - 200)}px`;
-  }
-
   function updateStats(text) {
-    const chineseChars = (text.match(/[\u4e00-\u9fa5]/g) || []).length;
-    const englishWords = (text.replace(/[\u4e00-\u9fa5]/g, " ").match(/[a-zA-Z0-9_]+/g) || []).length;
+    let chineseChars = 0;
+    let englishWords = 0;
+    let inWord = false;
+    for (let i = 0; i < text.length; i++) {
+      const code = text.charCodeAt(i);
+      if (code >= 0x4e00 && code <= 0x9fa5) {
+        chineseChars++;
+        inWord = false;
+      } else if (
+        (code >= 48 && code <= 57) ||
+        (code >= 65 && code <= 90) ||
+        (code >= 97 && code <= 122) ||
+        code === 95
+      ) {
+        if (!inWord) {
+          englishWords++;
+          inWord = true;
+        }
+      } else {
+        inWord = false;
+      }
+    }
     const total = chineseChars + englishWords;
     const mins = Math.max(1, Math.ceil(total / 320));
     els.statWords.textContent = `${total} 字`;
     els.statReadTime.textContent = `约 ${mins} 分钟阅读`;
   }
 
-  function renderPreviewAndToc() {
-    const text = els.editorTextarea.value;
-    const { html, toc } = parseMarkdown(text);
-    els.previewContent.innerHTML =
-      html || `<p style="color:var(--md-on-surface-muted);opacity:0.7;">这里还是一片空白，开始写下你的第一行灵感吧……</p>`;
+  function scheduleStatsUpdate() {
+    clearTimeout(state.statsTimer);
+    state.statsTimer = setTimeout(() => {
+      updateStats(els.editorTextarea.value);
+    }, 110);
+  }
 
-    if (toc.length === 0) {
-      els.tocList.innerHTML = `<div class="toc-empty">文档中还没有标题。<br/>使用 <code># 标题</code> 即可自动生成可跳转目录。</div>`;
-    } else {
-      els.tocList.innerHTML = toc
-        .map(
-          (item) =>
-            `<button class="toc-link lvl-${Math.min(item.level, 4)}" data-target="${item.id}" data-line="${item.line}" title="${escapeHtml(item.text)}">${escapeHtml(item.text)}</button>`
-        )
-        .join("");
+  function renderPreviewAndTocNow() {
+    if (state.renderRafId) {
+      cancelAnimationFrame(state.renderRafId);
+      state.renderRafId = 0;
+    }
+    const text = els.editorTextarea.value;
+    const { blocks, toc } = parseMarkdownBlocks(text);
+    patchPreviewDom(blocks);
+
+    // 仅在大纲标题实际变化时才更新右侧目录 DOM
+    const tocSig = toc.map((t) => `${t.id}:${t.level}:${t.line}:${t.text}`).join("\u0001");
+    if (tocSig !== state.lastTocSignature) {
+      state.lastTocSignature = tocSig;
+      if (toc.length === 0) {
+        els.tocList.innerHTML = `<div class="toc-empty">文档中还没有标题。<br/>使用 <code># 标题</code> 即可自动生成可跳转目录。</div>`;
+      } else {
+        els.tocList.innerHTML = toc
+          .map(
+            (item) =>
+              `<button class="toc-link lvl-${Math.min(item.level, 4)}" data-target="${item.id}" data-line="${item.line}" title="${escapeHtml(item.text)}">${escapeHtml(item.text)}</button>`
+          )
+          .join("");
+      }
+    }
+  }
+
+  function scheduleRender(immediate = false) {
+    if (immediate) {
+      clearTimeout(state.statsTimer);
+      renderPreviewAndTocNow();
+      updateStats(els.editorTextarea.value);
+      return;
+    }
+    if (!state.renderRafId) {
+      state.renderRafId = requestAnimationFrame(() => {
+        state.renderRafId = 0;
+        renderPreviewAndTocNow();
+      });
+    }
+    scheduleStatsUpdate();
+  }
+
+  // ---- 惰性行布局索引（打字时零开销，悬停定位时一次测量并缓存） ----
+  let lineMirrorEl = null;
+
+  function markLineLayoutDirty() {
+    state.lineLayoutDirty = true;
+    hideSyncLocateBtn();
+  }
+
+  function hideSyncLocateBtn() {
+    state.hoverLocateLine = -1;
+    if (els.syncLocateBtn) {
+      els.syncLocateBtn.classList.remove("visible");
+    }
+  }
+
+  function ensureLineLayoutIndex() {
+    const ta = els.editorTextarea;
+    if (
+      !state.lineLayoutDirty &&
+      state.lineLayoutCache &&
+      state.lineLayoutCache.clientWidth === ta.clientWidth
+    ) {
+      return state.lineLayoutCache;
     }
 
-    updateStats(text);
+    if (!lineMirrorEl) {
+      lineMirrorEl = document.createElement("div");
+      lineMirrorEl.setAttribute("aria-hidden", "true");
+      Object.assign(lineMirrorEl.style, {
+        position: "fixed",
+        top: "-99999px",
+        left: "-99999px",
+        visibility: "hidden",
+        pointerEvents: "none",
+        boxSizing: "border-box",
+        border: "none",
+        margin: "0",
+        whiteSpace: "pre-wrap",
+        wordBreak: "break-word",
+        overflowWrap: "break-word",
+      });
+      document.body.appendChild(lineMirrorEl);
+    }
+
+    const cs = window.getComputedStyle(ta);
+    const padLeft = parseFloat(cs.paddingLeft) || 0;
+    const padRight = parseFloat(cs.paddingRight) || 0;
+    const fontSize = parseFloat(cs.fontSize) || 16;
+    const parsedLH = parseFloat(cs.lineHeight);
+    const singleLineHeight = Number.isFinite(parsedLH) ? parsedLH : fontSize * 1.82;
+    const clientWidth = ta.clientWidth;
+    const contentWidth = Math.max(20, clientWidth - padLeft - padRight);
+
+    lineMirrorEl.style.width = `${clientWidth}px`;
+    lineMirrorEl.style.paddingTop = cs.paddingTop;
+    lineMirrorEl.style.paddingRight = cs.paddingRight;
+    lineMirrorEl.style.paddingBottom = cs.paddingBottom;
+    lineMirrorEl.style.paddingLeft = cs.paddingLeft;
+    lineMirrorEl.style.fontFamily = cs.fontFamily;
+    lineMirrorEl.style.fontSize = cs.fontSize;
+    lineMirrorEl.style.fontWeight = cs.fontWeight;
+    lineMirrorEl.style.letterSpacing = cs.letterSpacing;
+    lineMirrorEl.style.lineHeight = cs.lineHeight;
+    lineMirrorEl.style.tabSize = cs.tabSize || "2";
+
+    const rawLines = ta.value.replace(/\r\n?/g, "\n").split("\n");
+    const frag = document.createDocumentFragment();
+    const rowNodes = new Array(rawLines.length);
+
+    for (let idx = 0; idx < rawLines.length; idx++) {
+      const div = document.createElement("div");
+      const span = document.createElement("span");
+      const text = rawLines[idx];
+      span.textContent = text.length > 0 ? text : "\u200b";
+      div.appendChild(span);
+      frag.appendChild(div);
+      rowNodes[idx] = { div, span, isEmpty: text.trim().length === 0 };
+    }
+
+    lineMirrorEl.textContent = "";
+    lineMirrorEl.appendChild(frag);
+
+    const metrics = new Array(rawLines.length);
+    for (let idx = 0; idx < rowNodes.length; idx++) {
+      const { div, span, isEmpty } = rowNodes[idx];
+      const top = div.offsetTop;
+      const height = Math.max(singleLineHeight * 0.85, div.offsetHeight);
+      const isWrapped = height > singleLineHeight * 1.35;
+      const textWidth = isEmpty
+        ? 0
+        : isWrapped
+          ? contentWidth
+          : Math.min(contentWidth, span.offsetWidth);
+      metrics[idx] = {
+        lineIdx: idx,
+        top,
+        height,
+        textLeft: padLeft,
+        textRight: padLeft + textWidth,
+        isEmpty,
+      };
+    }
+
+    state.lineLayoutCache = {
+      lines: metrics,
+      padLeft,
+      padRight,
+      singleLineHeight,
+      clientWidth,
+    };
+    state.lineLayoutDirty = false;
+    return state.lineLayoutCache;
+  }
+
+  function findLineAtContentY(cache, contentY) {
+    const lines = cache.lines;
+    let lo = 0;
+    let hi = lines.length - 1;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      const m = lines[mid];
+      if (contentY < m.top) {
+        hi = mid - 1;
+      } else if (contentY >= m.top + m.height) {
+        lo = mid + 1;
+      } else {
+        return m;
+      }
+    }
+    return null;
+  }
+
+  function updateHoverLocateFromEvent(clientX, clientY, target) {
+    if (state.prefs.mode !== "split" || !els.syncLocateBtn) {
+      hideSyncLocateBtn();
+      return;
+    }
+    if (target && target.closest && target.closest("#syncLocateBtn")) {
+      return;
+    }
+
+    const paneRect = els.editorPane.getBoundingClientRect();
+    const relX = clientX - paneRect.left;
+    const relY = clientY - paneRect.top;
+    const ta = els.editorTextarea;
+    if (relY < 0 || relY > paneRect.height || relX < 0 || relX > ta.clientWidth - 2) {
+      hideSyncLocateBtn();
+      return;
+    }
+
+    const cache = ensureLineLayoutIndex();
+    const contentY = relY + ta.scrollTop;
+    const lineInfo = findLineAtContentY(cache, contentY);
+    if (!lineInfo || lineInfo.isEmpty) {
+      hideSyncLocateBtn();
+      return;
+    }
+
+    const isInRightBlank = relX > lineInfo.textRight + 6 && relX <= cache.clientWidth - 2;
+    const isInLeftBlank = relX >= 2 && relX < lineInfo.textLeft - 4;
+    if (!isInRightBlank && !isInLeftBlank) {
+      hideSyncLocateBtn();
+      return;
+    }
+
+    const visualTop = lineInfo.top - ta.scrollTop;
+    const firstRowHeight = Math.min(lineInfo.height, cache.singleLineHeight);
+    const btnTop = visualTop + Math.max(0, (firstRowHeight - 28) / 2);
+    if (btnTop < 2 || btnTop > paneRect.height - 30) {
+      hideSyncLocateBtn();
+      return;
+    }
+
+    const side = isInLeftBlank ? "left" : "right";
+    const btnLeft =
+      side === "left"
+        ? Math.max(6, lineInfo.textLeft - 34)
+        : Math.max(lineInfo.textRight + 8, cache.clientWidth - 38);
+
+    state.hoverLocateLine = lineInfo.lineIdx;
+    state.hoverLocateSide = side;
+    els.syncLocateBtn.style.top = `${Math.round(btnTop)}px`;
+    els.syncLocateBtn.style.left = `${Math.round(btnLeft)}px`;
+    els.syncLocateBtn.classList.add("visible");
+  }
+
+  function cancelPreviewScrollAnimation() {
+    if (state.previewScrollAnimId) {
+      cancelAnimationFrame(state.previewScrollAnimId);
+      state.previewScrollAnimId = 0;
+    }
+  }
+
+  function animatePreviewScrollTo(targetScrollTop, durationMs = 190) {
+    cancelPreviewScrollAnimation();
+    const pane = els.previewPane;
+    const startScrollTop = pane.scrollTop;
+    const diff = targetScrollTop - startScrollTop;
+    if (Math.abs(diff) < 1) {
+      pane.scrollTop = targetScrollTop;
+      return;
+    }
+    const startTime = performance.now();
+    function step(now) {
+      const elapsed = now - startTime;
+      const t = Math.min(1, elapsed / durationMs);
+      // 迅捷利落的 cubic-out 缓动
+      const eased = 1 - Math.pow(1 - t, 3);
+      pane.scrollTop = startScrollTop + diff * eased;
+      if (t < 1) {
+        state.previewScrollAnimId = requestAnimationFrame(step);
+      } else {
+        state.previewScrollAnimId = 0;
+      }
+    }
+    state.previewScrollAnimId = requestAnimationFrame(step);
+  }
+
+  function findPreviewTargetForLine(lineIdx) {
+    const exact = els.previewContent.querySelector(`[data-line="${lineIdx}"]`);
+    if (exact) return exact;
+
+    const blocks = els.previewContent.querySelectorAll("[data-start-line]");
+    let fallbackBefore = null;
+    for (let k = 0; k < blocks.length; k++) {
+      const el = blocks[k];
+      const s = Number(el.dataset.startLine);
+      const e = Number(el.dataset.endLine);
+      if (lineIdx >= s && lineIdx <= e) return el;
+      if (s <= lineIdx) fallbackBefore = el;
+    }
+    return fallbackBefore || blocks[0] || null;
+  }
+
+  function triggerLocateToLine(lineIdx) {
+    if (lineIdx < 0 || state.prefs.mode !== "split") return;
+    // 确保预览 DOM 已完成最新帧渲染
+    if (state.renderRafId) {
+      renderPreviewAndTocNow();
+    }
+
+    const cache = ensureLineLayoutIndex();
+    const lineInfo = cache.lines[lineIdx];
+    if (!lineInfo) return;
+
+    const targetEl = findPreviewTargetForLine(lineIdx);
+    if (!targetEl) return;
+
+    const ta = els.editorTextarea;
+    const visualTopInPane = lineInfo.top - ta.scrollTop;
+    const previewRect = els.previewPane.getBoundingClientRect();
+    const targetRect = targetEl.getBoundingClientRect();
+    const targetContentTop = targetRect.top - previewRect.top + els.previewPane.scrollTop;
+
+    // 若定位到代码块内部某行，按行比例顺滑微调上沿位置
+    let innerOffset = 0;
+    if (targetEl.classList.contains("code-block-wrap")) {
+      const startL = Number(targetEl.dataset.startLine);
+      const endL = Number(targetEl.dataset.endLine);
+      if (endL > startL && lineIdx > startL) {
+        const preEl = targetEl.querySelector("pre");
+        if (preEl) {
+          const preTopInWrap = preEl.getBoundingClientRect().top - targetRect.top;
+          const codeLineCount = Math.max(1, endL - startL - 1);
+          const frac = Math.min(1, Math.max(0, (lineIdx - startL - 1) / codeLineCount));
+          innerOffset = preTopInWrap + frac * Math.max(0, preEl.clientHeight - 24);
+        }
+      }
+    }
+
+    // 精确对齐上沿水平位置：targetContentTop - desiredScrollTop === visualTopInPane
+    const rawDesired = targetContentTop + innerOffset - visualTopInPane;
+    const maxScroll = Math.max(0, els.previewPane.scrollHeight - els.previewPane.clientHeight);
+    const desiredScrollTop = Math.max(0, Math.min(maxScroll, rawDesired));
+    animatePreviewScrollTo(desiredScrollTop, 185);
+
+    // 双边同步触发 0.5 秒淡主题色高亮特效
+    clearTimeout(state.locateFlashTimer);
+    els.previewContent
+      .querySelectorAll(".locate-highlight")
+      .forEach((node) => node.classList.remove("locate-highlight"));
+
+    if (els.editorLineFlash) {
+      const flash = els.editorLineFlash;
+      flash.classList.remove("flashing");
+      flash.style.left = `${Math.max(4, cache.padLeft - 6)}px`;
+      flash.style.width = `${Math.max(40, cache.clientWidth - cache.padLeft - cache.padRight + 12)}px`;
+      flash.style.top = `${visualTopInPane - 2}px`;
+      flash.style.height = `${lineInfo.height + 4}px`;
+      void flash.offsetWidth;
+      flash.classList.add("flashing");
+    }
+
+    void targetEl.offsetWidth;
+    targetEl.classList.add("locate-highlight");
+
+    state.locateFlashTimer = setTimeout(() => {
+      if (els.editorLineFlash) els.editorLineFlash.classList.remove("flashing");
+      targetEl.classList.remove("locate-highlight");
+    }, 520);
   }
 
   function hasDiskLink(doc) {
@@ -1104,7 +1887,7 @@
     if (!linked) {
       els.saveStatusText.classList.toggle("unsaved", true);
       els.saveStatusText.textContent = "未保存到本地";
-      document.title = `• ${doc.name} — MD工作台`;
+      document.title = `• ${doc.name} — TMDkit`;
       return;
     }
 
@@ -1120,7 +1903,7 @@
       els.saveStatusText.textContent = `${prefix}${sep}${ago}`;
     }
 
-    document.title = `${doc.isDirty ? "• " : ""}${doc.name} — MD工作台`;
+    document.title = `${doc.isDirty ? "• " : ""}${doc.name} — TMDkit`;
   }
 
   // ========================================================================
@@ -1146,6 +1929,8 @@
   }
 
   function persistDraftsToLocalStorage() {
+    clearTimeout(state.persistTimer);
+    state.persistTimer = null;
     const serializable = state.drafts.map((d) => ({
       id: d.id,
       name: d.name,
@@ -1163,6 +1948,13 @@
     }
   }
 
+  function schedulePersistDrafts() {
+    clearTimeout(state.persistTimer);
+    state.persistTimer = setTimeout(() => {
+      persistDraftsToLocalStorage();
+    }, 450);
+  }
+
   async function flushBeforeSwitch() {
     clearTimeout(state.autoSaveTimer);
     const doc = state.activeDoc;
@@ -1176,48 +1968,144 @@
     }
   }
 
-  function loadInitialDocs() {
+  async function fetchBundledReadme() {
+    if (state.hasLocalBridge) {
+      try {
+        const res = await fetch("/api/readme");
+        const data = await res.json();
+        if (data && data.ok && typeof data.content === "string") {
+          return {
+            name: data.name || "README.md",
+            content: data.content,
+            realPath: data.path || null,
+            createdAt: data.ctime || data.mtime || Date.now(),
+            updatedAt: data.mtime || Date.now(),
+            lastSavedAt: data.mtime || Date.now(),
+          };
+        }
+      } catch {
+        // 降级到内置副本
+      }
+    }
+    const now = Date.now();
+    return {
+      name: "README.md",
+      content: FALLBACK_README_MD,
+      realPath: null,
+      createdAt: now,
+      updatedAt: now,
+      lastSavedAt: null,
+    };
+  }
+
+  async function loadInitialDocs() {
     loadVirtualFolders();
+    let migratedDirty = false;
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_DOCS) || "[]");
       if (Array.isArray(saved) && saved.length > 0) {
         const validFolderIds = new Set(state.virtualFolders.map((f) => f.id));
-        state.drafts = saved.map((d) => ({
-          ...d,
-          createdAt: d.createdAt || d.updatedAt || Date.now(),
-          lastSavedAt: d.lastSavedAt || (d.realPath ? d.updatedAt : null),
-          lastSavedAuto: Boolean(d.realPath && state.prefs.autoSave),
-          realPath: d.realPath || null,
-          virtualFolderId:
-            d.virtualFolderId && validFolderIds.has(d.virtualFolderId)
-              ? d.virtualFolderId
-              : null,
-          handle: null,
-          isDirty: false,
-          isFromFolder: false,
-        }));
+        state.drafts = saved.map((d) => {
+          let nextId = d.id;
+          let nextName = d.name;
+          let nextContent = d.content;
+          let nextRealPath = d.realPath || null;
+
+          // 目录从 MD工作台 更名为 TMDkit 后，自动修正旧关联路径
+          if (nextRealPath && /^n:\\md工作台\\/i.test(nextRealPath)) {
+            nextRealPath = nextRealPath.replace(/^n:\\md工作台\\/i, "N:\\TMDkit\\");
+            migratedDirty = true;
+          }
+
+          // 未修改过的旧版示范指南自动升级为全新语法速查词典
+          if (
+            !nextRealPath &&
+            (nextId === "builtin-guide" || nextName === "MD工作台排版示范指南.md") &&
+            typeof nextContent === "string" &&
+            nextContent.startsWith("# 欢迎来到「MD工作台」")
+          ) {
+            nextId = "builtin-syntax-dict";
+            nextName = "Markdown语法速查词典.md";
+            nextContent = SYNTAX_DICTIONARY_MD;
+            migratedDirty = true;
+          }
+
+          return {
+            ...d,
+            id: nextId,
+            name: nextName,
+            content: nextContent,
+            createdAt: d.createdAt || d.updatedAt || Date.now(),
+            lastSavedAt: d.lastSavedAt || (nextRealPath ? d.updatedAt : null),
+            lastSavedAuto: Boolean(nextRealPath && state.prefs.autoSave),
+            realPath: nextRealPath,
+            virtualFolderId:
+              d.virtualFolderId && validFolderIds.has(d.virtualFolderId)
+                ? d.virtualFolderId
+                : null,
+            handle: null,
+            isDirty: false,
+            isFromFolder: false,
+          };
+        });
       }
     } catch {
       state.drafts = [];
     }
 
+    // 首次下载打开：第一篇直接展示 README.md，第二篇提供完整 Markdown 语法速查词典
     if (state.drafts.length === 0) {
+      const readmeInfo = await fetchBundledReadme();
       const now = Date.now();
-      state.drafts.push({
-        id: "builtin-guide",
-        name: "MD工作台排版示范指南.md",
-        content: WELCOME_MARKDOWN,
-        createdAt: now,
-        updatedAt: now,
-        lastSavedAt: null,
-        lastSavedAuto: false,
-        realPath: null,
-        virtualFolderId: null,
-        handle: null,
-        isDirty: false,
-        isFromFolder: false,
-      });
+      state.drafts.push(
+        {
+          id: "builtin-readme",
+          name: readmeInfo.name,
+          content: readmeInfo.content,
+          createdAt: readmeInfo.createdAt,
+          updatedAt: readmeInfo.updatedAt,
+          lastSavedAt: readmeInfo.lastSavedAt,
+          lastSavedAuto: Boolean(readmeInfo.realPath && state.prefs.autoSave),
+          realPath: readmeInfo.realPath,
+          virtualFolderId: null,
+          handle: null,
+          isDirty: false,
+          isFromFolder: false,
+        },
+        {
+          id: "builtin-syntax-dict",
+          name: "Markdown语法速查词典.md",
+          content: SYNTAX_DICTIONARY_MD,
+          createdAt: now,
+          updatedAt: now,
+          lastSavedAt: null,
+          lastSavedAuto: false,
+          realPath: null,
+          virtualFolderId: null,
+          handle: null,
+          isDirty: false,
+          isFromFolder: false,
+        }
+      );
       persistDraftsToLocalStorage();
+    } else {
+      if (migratedDirty) {
+        persistDraftsToLocalStorage();
+      }
+      // 若首篇文档已关联硬盘路径，启动时顺手拉取硬盘最新内容
+      const firstDoc = state.drafts[0];
+      if (firstDoc && firstDoc.realPath && state.hasLocalBridge) {
+        try {
+          const fresh = await apiPost("/api/read-file", { path: firstDoc.realPath });
+          if (fresh && fresh.ok) {
+            firstDoc.content = fresh.content;
+            firstDoc.name = fresh.name;
+            firstDoc.updatedAt = fresh.mtime || firstDoc.updatedAt;
+          }
+        } catch {
+          // 保留本地缓存
+        }
+      }
     }
 
     openDocObject(state.drafts[0]);
@@ -1233,13 +2121,15 @@
         ? "已关联本地硬盘文件，文件名与硬盘保持一致"
         : "点击可修改文稿名称";
     els.editorTextarea.value = doc.content;
+    state.lastTocSignature = "";
+    markLineLayoutDirty();
+    cancelPreviewScrollAnimation();
     initHistoryForDoc(doc);
     updateSlotBadge();
-    autoResizeTextarea();
-    renderPreviewAndToc();
+    scheduleRender(true);
     updateSaveChip();
     renderFileList();
-    els.editorPane.scrollTop = 0;
+    els.editorTextarea.scrollTop = 0;
     els.previewPane.scrollTop = 0;
   }
 
@@ -1963,7 +2853,7 @@
     }
 
     if (!hasFileSystemAPI || typeof window.showDirectoryPicker !== "function") {
-      showToast("请双击「MD工作台.vbs」启动以使用本地目录直连功能");
+      showToast("请双击「TMDkit.vbs」启动以使用本地目录直连功能");
       return;
     }
     try {
@@ -2234,7 +3124,7 @@
     if (!doc) return;
 
     if (!state.hasLocalBridge) {
-      showToast("请通过「MD工作台.vbs」启动以使用复制文件对象功能");
+      showToast("请通过「TMDkit.vbs」启动以使用复制文件对象功能");
       return;
     }
 
@@ -2278,7 +3168,7 @@
     const doc = state.activeDoc;
     if (!doc) return;
     if (!state.hasLocalBridge) {
-      showToast("请通过「MD工作台.vbs」启动以打开资源管理器");
+      showToast("请通过「TMDkit.vbs」启动以打开资源管理器");
       return;
     }
     if (!doc.realPath) {
@@ -2309,7 +3199,8 @@
   function exportBeautifulHtml() {
     const doc = state.activeDoc;
     const title = (doc ? doc.name : "文档").replace(/\.(md|markdown)$/i, "");
-    const { html } = parseMarkdown(els.editorTextarea.value);
+    const { blocks } = parseMarkdownBlocks(els.editorTextarea.value);
+    const html = blocks.map((b) => b.html).join("\n");
     const primary = getComputedStyle(document.documentElement).getPropertyValue("--md-primary").trim() || "#1a73e8";
     const bg = getComputedStyle(document.documentElement).getPropertyValue("--md-surface-container-low").trim() || "#f4f8ff";
     const quoteBg = getComputedStyle(document.documentElement).getPropertyValue("--md-quote-bg").trim() || "#f2f7ff";
@@ -2488,8 +3379,8 @@
       doc.isDirty = true;
       doc.updatedAt = Date.now();
     }
-    autoResizeTextarea();
-    renderPreviewAndToc();
+    markLineLayoutDirty();
+    scheduleRender(skipScheduleHistory);
     updateSaveChip();
     updateActiveDocMetaInSidebar();
     if (!skipScheduleHistory) {
@@ -2497,7 +3388,7 @@
     }
     updateHistoryButtons();
 
-    // 仅对已落盘的硬盘文件执行自动覆盖保存；未存盘的新建文稿在后台静默防丢暂存
+    // 仅对已落盘的硬盘文件执行自动覆盖保存；未存盘文稿以防抖方式静默暂存，避免每次敲字阻塞主线程
     clearTimeout(state.autoSaveTimer);
     if (doc) {
       if (state.prefs.autoSave && hasDiskLink(doc)) {
@@ -2505,7 +3396,7 @@
           saveCurrentDoc(false, true, true);
         }, 800);
       } else if (!doc.isFromFolder) {
-        persistDraftsToLocalStorage();
+        schedulePersistDrafts();
       }
     }
   }
@@ -2717,7 +3608,10 @@
       const targetId = btn.dataset.target;
       const headingEl = document.getElementById(targetId);
       if (headingEl && state.prefs.mode !== "write") {
-        headingEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        const previewRect = els.previewPane.getBoundingClientRect();
+        const headingRect = headingEl.getBoundingClientRect();
+        const dest = Math.max(0, headingRect.top - previewRect.top + els.previewPane.scrollTop - 28);
+        animatePreviewScrollTo(dest, 200);
       }
       const lineIdx = Number(btn.dataset.line);
       if (!Number.isNaN(lineIdx) && state.prefs.mode !== "read") {
@@ -2726,13 +3620,13 @@
         for (let k = 0; k < lineIdx && k < lines.length; k++) {
           offset += lines[k].length + 1;
         }
-        els.editorTextarea.focus();
+        els.editorTextarea.focus({ preventScroll: true });
         els.editorTextarea.setSelectionRange(offset, offset);
-        const ratio = lineIdx / Math.max(1, lines.length);
-        els.editorPane.scrollTo({
-          top: ratio * (els.editorPane.scrollHeight - els.editorPane.clientHeight),
-          behavior: "smooth",
-        });
+        const cache = ensureLineLayoutIndex();
+        const info = cache.lines[lineIdx];
+        if (info) {
+          els.editorTextarea.scrollTop = Math.max(0, info.top - 36);
+        }
       }
     });
 
@@ -2759,14 +3653,12 @@
     els.btnFontSmaller.addEventListener("click", () => {
       state.prefs.fontSize = Math.max(13, state.prefs.fontSize - 1);
       applyPrefs();
-      autoResizeTextarea();
       savePrefs();
     });
 
     els.btnFontLarger.addEventListener("click", () => {
       state.prefs.fontSize = Math.min(22, state.prefs.fontSize + 1);
       applyPrefs();
-      autoResizeTextarea();
       savePrefs();
     });
 
@@ -2827,35 +3719,39 @@
       state.folderHandle = null;
       state.folderRealPath = "";
 
-      // 排版示范指南全局唯一，已存在则直接切换过去，绝不重复新建
-      const existingGuide = state.drafts.find(
+      // Markdown 语法速查词典全局唯一，已存在则直接切换过去，绝不重复新建
+      const existingDict = state.drafts.find(
         (d) =>
+          d.id === "builtin-syntax-dict" ||
           d.id === "builtin-guide" ||
-          d.id.startsWith("guide-") ||
-          d.name === "MD工作台排版示范指南.md"
+          d.name === "Markdown语法速查词典.md"
       );
-      if (existingGuide) {
-        expandVirtualFolderOfDoc(existingGuide);
-        openDocObject(existingGuide);
-        showToast("已切换到排版示范指南");
+      if (existingDict) {
+        expandVirtualFolderOfDoc(existingDict);
+        openDocObject(existingDict);
+        showToast("已切换到 Markdown 语法速查词典");
         return;
       }
 
-      const guideDoc = {
-        id: "builtin-guide",
-        name: "MD工作台排版示范指南.md",
-        content: WELCOME_MARKDOWN,
-        updatedAt: Date.now(),
+      const nowTs = Date.now();
+      const dictDoc = {
+        id: "builtin-syntax-dict",
+        name: "Markdown语法速查词典.md",
+        content: SYNTAX_DICTIONARY_MD,
+        createdAt: nowTs,
+        updatedAt: nowTs,
+        lastSavedAt: null,
+        lastSavedAuto: false,
         realPath: null,
         virtualFolderId: null,
         handle: null,
         isDirty: false,
         isFromFolder: false,
       };
-      state.drafts.unshift(guideDoc);
+      state.drafts.unshift(dictDoc);
       persistDraftsToLocalStorage();
-      openDocObject(guideDoc);
-      showToast("已打开排版示范指南");
+      openDocObject(dictDoc);
+      showToast("已打开 Markdown 语法速查词典");
     });
 
     // 自定义弹窗交互（点击遮罩取消、输入框回车提交）
@@ -3014,21 +3910,51 @@
       }
     });
 
-    function syncScroll(source, target) {
-      if (state.prefs.mode !== "split" || state.isSyncingScroll) return;
-      state.isSyncingScroll = true;
-      const maxSrc = source.scrollHeight - source.clientHeight;
-      const maxTgt = target.scrollHeight - target.clientHeight;
-      if (maxSrc > 0 && maxTgt > 0) {
-        target.scrollTop = (source.scrollTop / maxSrc) * maxTgt;
+    // 对照模式：左右滚动彻底解耦，悬停任意行外侧空白处浮现定位按钮，点击后双边半秒高亮并水平对齐上沿
+    els.editorPane.addEventListener("mousemove", (e) => {
+      if (state.prefs.mode !== "split") return;
+      if (e.buttons !== 0) {
+        hideSyncLocateBtn();
+        return;
       }
-      requestAnimationFrame(() => {
-        state.isSyncingScroll = false;
+      const cx = e.clientX;
+      const cy = e.clientY;
+      const target = e.target;
+      if (state.hoverMoveRafId) return;
+      state.hoverMoveRafId = requestAnimationFrame(() => {
+        state.hoverMoveRafId = 0;
+        updateHoverLocateFromEvent(cx, cy, target);
+      });
+    });
+
+    els.editorPane.addEventListener("mouseleave", () => {
+      hideSyncLocateBtn();
+    });
+
+    els.editorTextarea.addEventListener(
+      "scroll",
+      () => {
+        hideSyncLocateBtn();
+      },
+      { passive: true }
+    );
+
+    if (els.syncLocateBtn) {
+      els.syncLocateBtn.addEventListener("mousedown", (e) => {
+        e.preventDefault();
+      });
+      els.syncLocateBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (state.hoverLocateLine >= 0) {
+          triggerLocateToLine(state.hoverLocateLine);
+        }
       });
     }
 
-    els.editorPane.addEventListener("scroll", () => syncScroll(els.editorPane, els.previewPane));
-    els.previewPane.addEventListener("scroll", () => syncScroll(els.previewPane, els.editorPane));
+    // 用户手动滚轮或拖动预览区滚动条时，立刻交还控制权
+    els.previewPane.addEventListener("wheel", cancelPreviewScrollAnimation, { passive: true });
+    els.previewPane.addEventListener("mousedown", cancelPreviewScrollAnimation);
+    els.previewPane.addEventListener("touchstart", cancelPreviewScrollAnimation, { passive: true });
 
     document.addEventListener("click", (e) => {
       if (
@@ -3109,8 +4035,11 @@
       }
     });
 
-    // 关闭窗口前防丢保护（仅在关闭自动保存且硬盘文件有未存改动时提醒）
+    // 关闭窗口前防丢保护（先立刻冲刷暂存队列；仅在关闭自动保存且硬盘文件有未存改动时提醒）
     window.addEventListener("beforeunload", (e) => {
+      if (state.persistTimer) {
+        persistDraftsToLocalStorage();
+      }
       if (state.activeDoc && hasDiskLink(state.activeDoc) && state.activeDoc.isDirty && !state.prefs.autoSave) {
         e.preventDefault();
         e.returnValue = "";
@@ -3237,13 +4166,14 @@
       }
     });
 
-    window.addEventListener("resize", autoResizeTextarea);
+    window.addEventListener("resize", markLineLayoutDirty);
   }
 
   // ========================================================================
   // 8. 启动初始化
   // ========================================================================
   async function init() {
+    migrateLegacyStorage();
     try {
       const res = await fetch("/api/ping");
       const data = await res.json();
@@ -3259,7 +4189,7 @@
       state.prefs.sidebarCollapsed = true;
       applyPrefs();
     }
-    loadInitialDocs();
+    await loadInitialDocs();
     setupResizers();
     bindEvents();
     // 每 30 秒自动刷新顶栏“保存于 x 分钟前”相对时长

@@ -15,7 +15,8 @@ import urllib.parse
 PORT = 18420
 HOST = "127.0.0.1"
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-CLIP_CACHE_DIR = os.path.join(tempfile.gettempdir(), "TMD-Workbench-ClipCache")
+REPO_DIR = os.path.dirname(BASE_DIR)
+CLIP_CACHE_DIR = os.path.join(tempfile.gettempdir(), "TMDkit-ClipCache")
 CREATE_NO_WINDOW = 0x08000000 if os.name == "nt" else 0
 
 
@@ -273,7 +274,14 @@ class WorkbenchHandler(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
         parsed = urllib.parse.urlsplit(self.path)
         if parsed.path == "/api/ping":
-            self.send_json({"ok": True, "app": "TMD-Workbench"})
+            self.send_json({"ok": True, "app": "TMDkit"})
+            return
+        if parsed.path == "/api/readme":
+            readme_path = os.path.join(REPO_DIR, "README.md")
+            if os.path.isfile(readme_path):
+                self.send_json(read_local_file(readme_path))
+            else:
+                self.send_json({"ok": False, "error": "README.md 不存在"}, status=404)
             return
         if parsed.path == "/api/local-image":
             params = urllib.parse.parse_qs(parsed.query)

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   轻笺 · QingJian Markdown — 清透版 Material You (Android 原生质感)
+   TMDkit (TheMarkDownKit) — 清透版 Material You (Android 原生质感)
    高明度通透底色 · 饱满清澈主题色 · 清晰黑白灰素描层次
    ========================================================================== */
 
@@ -1688,13 +1688,19 @@ button, input, textarea {
   overflow: hidden;
 }
 
-.editor-pane,
+.editor-pane {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+  position: relative;
+}
+
 .preview-pane {
   flex: 1;
   min-width: 0;
   height: 100%;
   overflow-y: auto;
-  scroll-behavior: smooth;
   position: relative;
 }
 
@@ -1711,26 +1717,17 @@ button, input, textarea {
   border-right: none;
 }
 
-.panes-container[data-mode="split"] .editor-inner,
 .panes-container[data-mode="split"] .preview-inner {
   max-width: 680px;
-  padding: 36px 36px 120px;
+  padding: 36px 36px 42vh;
 }
 
-/* 写作画布 */
-.editor-inner {
-  max-width: var(--content-max-width);
-  margin: 0 auto;
-  padding: 46px 40px 140px;
-  min-height: 100%;
-  display: flex;
-  flex-direction: column;
-}
-
+/* 写作画布：原生独立滚动，零重排、零卡顿、滚轮与拖选 100% 丝滑 */
 .editor-textarea {
+  display: block;
   width: 100%;
-  flex: 1;
-  min-height: calc(100vh - 220px);
+  height: 100%;
+  padding: 46px max(40px, calc((100% - var(--content-max-width)) / 2)) 42vh;
   border: none;
   outline: none;
   resize: none;
@@ -1741,7 +1738,12 @@ button, input, textarea {
   line-height: var(--editor-line-height);
   letter-spacing: 0.015em;
   tab-size: 2;
-  overflow: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.panes-container[data-mode="split"] .editor-textarea {
+  padding: 36px max(52px, calc((100% - 640px) / 2)) 42vh max(40px, calc((100% - 640px) / 2));
 }
 
 .editor-textarea::placeholder {
@@ -1757,6 +1759,136 @@ button, input, textarea {
 body.font-serif .editor-textarea,
 body.font-serif .markdown-body {
   font-family: var(--font-serif);
+}
+
+/* 对照模式：悬停行旁简洁定位按钮 + 0.5秒双边淡主题色高亮特效 */
+.sync-locate-btn {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 15;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--md-divider);
+  border-radius: 999px;
+  background: var(--md-surface-container-lowest);
+  color: var(--md-primary);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.88);
+  transition: opacity 0.14s var(--ease-emphasized), transform 0.16s var(--ease-spring), background-color 0.14s, border-color 0.14s;
+}
+
+.sync-locate-btn.visible {
+  opacity: 0.94;
+  pointer-events: auto;
+  transform: scale(1);
+}
+
+.sync-locate-btn:hover {
+  opacity: 1;
+  background: var(--md-secondary-container);
+  border-color: color-mix(in srgb, var(--md-primary) 42%, transparent);
+  transform: scale(1.08);
+}
+
+.sync-locate-btn:active {
+  transform: scale(0.92);
+}
+
+.panes-container:not([data-mode="split"]) .sync-locate-btn {
+  display: none !important;
+}
+
+.editor-line-flash {
+  position: absolute;
+  pointer-events: none;
+  z-index: 5;
+  border-radius: 8px;
+  opacity: 0;
+  background: color-mix(in srgb, var(--md-primary) 16%, transparent);
+}
+
+.editor-line-flash.flashing {
+  animation: locateFlash500 500ms ease-out forwards;
+}
+
+.locate-highlight {
+  position: relative;
+  border-radius: 10px;
+  animation: locateBlockFlash500 500ms ease-out forwards;
+}
+
+span.md-src-line.locate-highlight {
+  border-radius: 6px;
+  padding: 1px 3px;
+  margin: 0 -3px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+tr.locate-highlight {
+  animation: none;
+}
+
+tr.locate-highlight > td,
+tr.locate-highlight > th {
+  animation: locateRowFlash500 500ms ease-out forwards;
+}
+
+@keyframes locateFlash500 {
+  0% {
+    opacity: 0.96;
+  }
+  55% {
+    opacity: 0.72;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes locateBlockFlash500 {
+  0% {
+    background-color: color-mix(in srgb, var(--md-primary) 17%, transparent);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--md-primary) 12%, transparent);
+  }
+  55% {
+    background-color: color-mix(in srgb, var(--md-primary) 12%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--md-primary) 8%, transparent);
+  }
+  100% {
+    background-color: transparent;
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+@keyframes locateRowFlash500 {
+  0% {
+    background-color: color-mix(in srgb, var(--md-primary) 18%, transparent);
+  }
+  55% {
+    background-color: color-mix(in srgb, var(--md-primary) 12%, transparent);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+/* 上标下标与多级嵌套列表 */
+.markdown-body sup,
+.markdown-body sub {
+  font-size: 0.76em;
+  line-height: 0;
+}
+
+.markdown-body li > ul,
+.markdown-body li > ol {
+  margin: 0.25em 0 0.35em;
 }
 
 /* ==========================================================================
@@ -1958,6 +2090,50 @@ body.font-serif .markdown-body {
 
 .callout p:last-child {
   margin-bottom: 0;
+}
+
+.callout-tip {
+  border-left-color: #00b37e;
+  background: color-mix(in srgb, #00b37e 8%, var(--md-surface-container-lowest));
+}
+.callout-tip .callout-title {
+  color: #059669;
+}
+[data-theme="dark"] .callout-tip .callout-title {
+  color: #34d399;
+}
+
+.callout-important {
+  border-left-color: #7c3aed;
+  background: color-mix(in srgb, #7c3aed 8%, var(--md-surface-container-lowest));
+}
+.callout-important .callout-title {
+  color: #7c3aed;
+}
+[data-theme="dark"] .callout-important .callout-title {
+  color: #a78bfa;
+}
+
+.callout-warning {
+  border-left-color: #f59e0b;
+  background: color-mix(in srgb, #f59e0b 10%, var(--md-surface-container-lowest));
+}
+.callout-warning .callout-title {
+  color: #d97706;
+}
+[data-theme="dark"] .callout-warning .callout-title {
+  color: #fbbf24;
+}
+
+.callout-caution {
+  border-left-color: #e53935;
+  background: color-mix(in srgb, #e53935 8%, var(--md-surface-container-lowest));
+}
+.callout-caution .callout-title {
+  color: #dc2626;
+}
+[data-theme="dark"] .callout-caution .callout-title {
+  color: #f87171;
 }
 
 /* 列表与可勾选待办 */
@@ -2268,15 +2444,6 @@ body.font-serif .markdown-body {
   font-weight: 600;
   color: var(--md-on-surface-muted);
   margin: 0;
-}
-
-.popover-palette-tag {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--md-primary);
-  background: var(--md-secondary-container);
-  padding: 2px 8px;
-  border-radius: 999px;
 }
 
 /* Material You 12 色色卡矩阵 */
