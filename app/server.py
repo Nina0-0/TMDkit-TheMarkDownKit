@@ -295,7 +295,21 @@ class WorkbenchHandler(http.server.SimpleHTTPRequestHandler):
         if not img_src:
             self.send_error(404)
             return
-        src_clean = urllib.parse.unquote(img_src).strip().replace("/", os.sep)
+        raw = urllib.parse.unquote(img_src).strip()
+        if (
+            (raw.startswith('"') and raw.endswith('"'))
+            or (raw.startswith("'") and raw.endswith("'"))
+            or (raw.startswith("<") and raw.endswith(">"))
+        ):
+            raw = raw[1:-1].strip()
+        if raw.lower().startswith("file://"):
+            parsed_uri = urllib.parse.urlsplit(raw)
+            uri_path = urllib.parse.unquote(parsed_uri.path)
+            if os.name == "nt" and re.match(r"^/[A-Za-z]:", uri_path):
+                uri_path = uri_path[1:]
+            raw = uri_path
+
+        src_clean = raw.replace("/", os.sep)
         if os.path.isabs(src_clean):
             target = os.path.normpath(src_clean)
         elif base_file:

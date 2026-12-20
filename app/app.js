@@ -133,12 +133,13 @@
 - 普通链接：[访问 Markdown 规范介绍](https://commonmark.org)
 - 带悬停提示：[把鼠标停在我上面看看](https://github.com "点击将在浏览器新标签页打开")
 
-### 2. 图片（支持网络图片与本地相对路径）
+### 2. 图片（支持网络图片、相对路径与本机任意绝对路径）
 
 图片语法只是在超链接前面多加一个英文叹号 \`!\`，格式为 \`![图片说明](图片地址)\`。
 
 - 网络图片：\`![风景图](https://example.com/photo.png)\`
-- 本地图片：\`![界面预览](assets/preview.png)\`（只要当前文稿已保存到电脑硬盘，TMDkit 会自动读取同目录或子目录下的本地图片）
+- 相对路径图片：\`![界面预览](assets/preview.png)\`（自动以**当前这篇文档所在目录**为基准寻找图片，不限定固定文件夹）
+- 本机任意绝对路径：\`![冬日风景](C:\\Users\\你的用户名\\Pictures\\photo.png)\`（无需复制图片，支持空格、反斜杠、\`file:///\`，直接用 Windows 右键「复制文件地址」带双引号粘进来也能识别，未保存草稿中同样即时显示）
 
 ---
 
@@ -409,12 +410,68 @@ console.log(greet("TMDkit"));
     return (h >>> 0).toString(36);
   }
 
+  function parseImageDestAndTitle(inner) {
+    const s = inner.trim();
+    if (s.startsWith("<")) {
+      const closeIdx = s.indexOf(">");
+      if (closeIdx > 1) {
+        const dest = s.slice(1, closeIdx).trim();
+        const rest = s.slice(closeIdx + 1).trim();
+        const tm = rest.match(/^["']([^"']*)["']$/);
+        return { dest, title: tm ? tm[1] : "" };
+      }
+    }
+    const quotedWhole = s.match(/^"([^"]+)"$/) || s.match(/^'([^']+)'$/);
+    if (quotedWhole) {
+      return { dest: quotedWhole[1].trim(), title: "" };
+    }
+    const withTitle = s.match(/^(.+?)\s+"([^"]*)"$/);
+    if (withTitle) {
+      return { dest: withTitle[1].trim().replace(/^["']|["']$/g, ""), title: withTitle[2] };
+    }
+    return { dest: s, title: "" };
+  }
+
+  function isAbsoluteLocalPath(p) {
+    return (
+      /^[a-zA-Z]:[\\/]/.test(p) ||
+      /^\\\\[^\\]/.test(p) ||
+      /^file:\/\//i.test(p) ||
+      (/^\/(?!api\/)/.test(p) && !/^\/\//.test(p))
+    );
+  }
+
   function renderInline(raw) {
     const codeTokens = [];
     let text = raw.replace(/`([^`\n]+)`/g, (_, code) => {
       const idx = codeTokens.length;
       codeTokens.push(`<code>${escapeHtml(code)}</code>`);
       return `\u0000CODE${idx}\u0000`;
+    });
+
+    // 图片 ![alt](src) — 在反斜杠转义前优先解析，避免 Windows 路径里的反斜杠/下划线/空格被误转义
+    // 支持：网络图片、相对当前文档目录的路径、本机任意绝对路径（含引号、空格、file:///）
+    const mediaTokens = [];
+    text = text.replace(/!\[([^\]]*)\]\((<[^>\n]+>(?:\s+"[^"\n]*")?|[^)\n]+)\)/g, (_, rawAlt, inner) => {
+      const { dest, title } = parseImageDestAndTitle(inner);
+      const safeSrc = sanitizeUrl(dest);
+      let resolvedSrc = safeSrc;
+      const isRemoteOrData = /^(https?:|data:|blob:|\/api\/)/i.test(safeSrc);
+      if (!isRemoteOrData && state.hasLocalBridge) {
+        if (isAbsoluteLocalPath(safeSrc)) {
+          resolvedSrc = `/api/local-image?src=${encodeURIComponent(safeSrc)}`;
+        } else if (state.activeDoc && state.activeDoc.realPath) {
+          resolvedSrc =
+            `/api/local-image?base=${encodeURIComponent(state.activeDoc.realPath)}` +
+            `&src=${encodeURIComponent(safeSrc)}`;
+        }
+      }
+      const idx = mediaTokens.length;
+      const titleAttr = title ? ` title="${escapeHtml(title)}"` : "";
+      mediaTokens.push(
+        `<img src="${escapeHtml(resolvedSrc)}" alt="${escapeHtml(rawAlt)}"${titleAttr} loading="lazy" />`
+      );
+      return `\u0000IMG${idx}\u0000`;
     });
 
     // 保护反斜杠转义符号（如 \* \! \# 等）
@@ -426,21 +483,6 @@ console.log(greet("TMDkit"));
     });
 
     text = escapeHtml(text);
-
-    // 图片 ![alt](src) — 自动解析当前本地文档的相对路径图片
-    text = text.replace(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+&quot;([^&]*)&quot;)?\)/g, (_, alt, src, title) => {
-      const safeSrc = sanitizeUrl(src);
-      let resolvedSrc = safeSrc;
-      const isRemoteOrData = /^(https?:|data:|blob:|\/api\/)/i.test(safeSrc);
-      if (!isRemoteOrData && state.hasLocalBridge && state.activeDoc && state.activeDoc.realPath) {
-        const rawSrc = safeSrc.replace(/&amp;/g, "&");
-        resolvedSrc =
-          `/api/local-image?base=${encodeURIComponent(state.activeDoc.realPath)}` +
-          `&src=${encodeURIComponent(rawSrc)}`;
-      }
-      const titleAttr = title ? ` title="${title}"` : "";
-      return `<img src="${resolvedSrc}" alt="${alt}"${titleAttr} loading="lazy" />`;
-    });
 
     // 超链接 [label](url)
     text = text.replace(/\[([^\]]+)\]\(([^)\s]+)(?:\s+&quot;([^&]*)&quot;)?\)/g, (_, label, href, title) => {
@@ -464,6 +506,7 @@ console.log(greet("TMDkit"));
     text = text.replace(/\^([^\s^](?:[^^\n]*?[^\s^])?)\^/g, "<sup>$1</sup>");
     text = text.replace(/(?<!~)~([^\s~](?:[^~\n]*?[^\s~])?)~(?!~)/g, "<sub>$1</sub>");
 
+    text = text.replace(/\u0000IMG(\d+)\u0000/g, (_, idx) => mediaTokens[Number(idx)] || "");
     text = text.replace(/\u0000ESC(\d+)\u0000/g, (_, idx) => escTokens[Number(idx)] || "");
     text = text.replace(/\u0000CODE(\d+)\u0000/g, (_, idx) => codeTokens[Number(idx)] || "");
     return text;
@@ -2010,12 +2053,6 @@ console.log(greet("TMDkit"));
           let nextName = d.name;
           let nextContent = d.content;
           let nextRealPath = d.realPath || null;
-
-          // 目录从 MD工作台 更名为 TMDkit 后，自动修正旧关联路径
-          if (nextRealPath && /^n:\\md工作台\\/i.test(nextRealPath)) {
-            nextRealPath = nextRealPath.replace(/^n:\\md工作台\\/i, "N:\\TMDkit\\");
-            migratedDirty = true;
-          }
 
           // 未修改过的旧版示范指南自动升级为全新语法速查词典
           if (
